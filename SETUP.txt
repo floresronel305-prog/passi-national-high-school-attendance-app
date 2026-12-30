@@ -1,0 +1,9 @@
+FIREBASE SETUP
+1. console.firebase.google.com > Add project.
+2. Build > Authentication > Get started > Email/Password > Enable. Users tab > Add user (ito ang admin). Kopyahin ang User UID.
+3. Build > Firestore Database > Create database > production mode.
+4. Firestore > Data > Start collection "admins" > Document ID = User UID ng admin > maglagay ng field: role = "admin".
+5. Firestore > Rules: i-paste ang laman ng firestore.rules > Publish.
+6. Project settings > Your apps > Web (</>) > kopyahin ang config sa firebase-config.js.
+7. I-upload ang lahat ng file sa Firebase Hosting, Netlify o GitHub Pages.
+8. Authentication > Settings > Authorized domains: idagdag ang domain ng site kung wala pa.
