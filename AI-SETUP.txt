@@ -1,0 +1,17 @@
+PAANO I-CONNECT SI CLAUDE SA AI ASSISTANT
+(Gumagana lang kapag naka-setup na ang Firebase at naka-log in ang admin. Sundin muna ang SETUP.txt.)
+
+1. Gumawa ng API key sa https://console.anthropic.com  (may bayad kada gamit; maglagay ng spending limit).
+2. Sa https://dash.cloudflare.com > Workers & Pages > Create > Worker > Deploy.
+3. Edit code: burahin ang laman, i-paste ang buong ai-server/worker.js, tapos Deploy.
+4. Worker > Settings > Variables and Secrets:
+     ANTHROPIC_API_KEY   (piliin ang "Secret")
+     FIREBASE_PROJECT_ID  = projectId sa firebase-config.js
+     ALLOWED_ORIGIN       = address ng site mo, hal. https://pnhs.web.app  (walang "/" sa dulo)
+5. Kopyahin ang URL ng Worker at ilagay sa firebase-config.js: aiUrl: "https://....workers.dev"
+6. I-upload ulit ang files. Huwag ilagay kahit saan sa website ang API key.
+
+PRIVACY
+Kapag naka-connect si Claude, ipinapadala sa Anthropic ang pangalan ng estudyante, klase, bilang ng attendance,
+average ng grades, schedule at announcements. Hindi ipinapadala ang LRN, address, phone, email, birthday o guardian.
+Humingi muna ng pahintulot sa school (Data Privacy Act) bago gamitin sa totoong records.

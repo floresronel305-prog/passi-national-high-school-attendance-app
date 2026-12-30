@@ -1,5 +1,12 @@
-const C='pnhs7';
-const F=['./','index.html','styles.css','app.js','manifest.json','cloud.js','firebase-config.js','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
+const C='pnhs9';
+const F=['./','index.html','styles.css','ultra.css','app.js','ai.js','manifest.json','cloud.js','firebase-config.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','logo-core.png','logo-gear.png'];
+/* one missing file must not block installation */
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(f=>c.add(f)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
+ if(r.method!=='GET')return;
+ const lib=u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'||(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'));
+ if(u.origin!==location.origin&&!lib)return;
+ const keep=x=>{if(x.ok||x.type==='opaque'){const copy=x.clone();caches.open(C).then(c=>c.put(r,copy))}return x};
+ e.respondWith(lib?caches.match(r).then(m=>m||fetch(r).then(keep))
+  :fetch(r).then(keep).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))))});

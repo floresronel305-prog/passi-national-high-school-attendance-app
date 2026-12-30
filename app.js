@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- icons (24x24 stroke) ---------- */
-const IC={home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+const IC={spark:'<path d="M12 3l1.9 5.6L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
 check:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.5h6V6H9zM8.5 13.5l2.5 2.5 4.5-5"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.500-5.5s6.500 1.9 6.500 5.500M16 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.800c2.400.6 4 2.400 4 5.200"/>',
 id:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.2"/><path d="M5.8 16.500c.5-2 1.700-3 3.200-3s2.700 1 3.200 3M14.500 9.500h3.500M14.500 13.500h3.500"/>',
@@ -44,7 +44,7 @@ const ST=[['Present','ok'],['Late','clock'],['Absent','x'],['Excused','shield']]
 const SUB=['English','Filipino','Mathematics','Science','Araling Panlipunan','MAPEH','TLE','ESP'];
 const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Parent / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser']];
 const V={dash:['Dashboard','home'],att:['Attendance','check'],stu:['Students','users'],pro:['Profile','id'],grd:['Grades','chart'],sch:['Schedule','calendar'],rep:['Reports','file'],ann:['Announcements','bell'],thm:['Themes','sliders'],abt:['About','info']};
-let view=sessionStorage.getItem('view'),date=day(),q=1,sel,find='',cls='',month=day().slice(0,7),from='',to='';
+let view=new URLSearchParams(location.search).get('v')||sessionStorage.getItem('view'),date=day(),q=1,sel,find='',cls='',month=day().slice(0,7),from='',to='';
 if(!V[view])view='dash';
 
 const $=i=>document.getElementById(i);
@@ -60,6 +60,10 @@ const atRisk=()=>S.map(x=>[x,tally(x)[2]]).filter(v=>v[1]>=3).sort((a,b)=>b[1]-a
 const shown=()=>S.filter(x=>(!cls||cname(x)==cls)&&(x.n+' '+cname(x)+' '+((I[x.id]||{}).lrn||'')).toLowerCase().includes(find.toLowerCase())).sort((a,b)=>a.n.localeCompare(b.n));
 
 /* ---------- pieces ---------- */
+const FX='<i class="halo"></i><i class="orbit"></i><i class="flame"></i><i class="sparks"><b></b><b></b><b></b><b></b><b></b><b></b></i>';
+const logo=(c='')=>`<span class="logo ${c}" role="img" aria-label="PNHS logo"><img src="logo-gear.png" alt=""><img src="logo-core.png" alt="">${FX}</span>`;
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const btn=(act,icon,label,cl='',extra='')=>`<button class="btn ${cl}" data-act="${act}" ${extra}>${ic(icon)}${label}</button>`;
 const ib=(act,icon,title,id,cl='')=>`<button class="btn icon ${cl}" data-act="${act}" data-id="${id}" title="${title}" aria-label="${title}">${ic(icon)}</button>`;
 const empty=(icon,t)=>`<div class="empty">${ic(icon)}<p>${t}</p></div>`;
@@ -71,9 +75,14 @@ const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'
 function week(){let h='';for(let i=6;i>=0;i--){const d=new Date;d.setDate(d.getDate()-i);const p=rate(day(d));h+=`<div><span>${p}%</span><i style="height:${p*.7}%"></i>${d.toLocaleDateString('en',{weekday:'short'})}</div>`}return `<div class="bars">${h}</div>`}
 
 /* ---------- screens ---------- */
+const insight=()=>{const t=day(),left=S.filter(x=>!stat(t,x)).length,r=atRisk();
+ if(!S.length)return 'Add your students to get started.';
+ if(left)return `${left} student${left>1?'s are':' is'} still unmarked today. Tap for a summary.`;
+ return r.length?`All marked. ${r.length} need${r.length>1?'':'s'} follow-up for repeated absences.`:`All marked. Attendance today is ${rate(t)}%.`};
 const screens={
 dash(){const t=day(),marked=S.filter(x=>stat(t,x)),risk=atRisk();
-return `<div class="hero"><div><p>${new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${greet()}, Admin!</h2><p>${marked.length} of ${S.length} students marked today.</p><p style="margin-top:12px">${btn('go','check','Take attendance','',"data-v=att")}</p></div><div class="ringbox"><div class="ring" style="--v:${rate(t)}"><b>${rate(t)}%</b></div><small>Present today</small></div></div>
+return `<div class="hero"><span class="stars" aria-hidden="true"></span><div><p>${new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${greet()}, Admin!</h2><p>${marked.length} of ${S.length} students marked today.</p><p style="margin-top:12px">${btn('go','check','Take attendance','',"data-v=att")} <button class="btn ghost" data-act="ai">${ic('spark')}Ask AI</button></p></div><div class="ringbox"><div class="ring" style="--v:${rate(t)}"><b>${rate(t)}%</b></div><small>Present today</small></div></div>
+<button class="card insight" data-act="ai" data-id="summary"><span class="chip">${ic('spark')}</span><span><b>AI insight</b><small>${insight()}</small></span></button>
 <div class="stats">${tile('users','#2563eb','Total students',S.length)}${ST.map(([k,i],n)=>tile(i,['var(--ok)','var(--late)','var(--bad)','var(--exc)'][n],k+' today',count(t,k))).join('')}${tile('grid','#0891b2','Classes',classes().length)}</div>
 <div class="quick">${[['stu','plus','Add student'],['rep','file','Reports'],['sch','calendar','Schedule'],['ann','bell','Announce']].map(([v,i,l])=>`<button class="card" data-act="go" data-v="${v}"><span class="chip">${ic(i)}</span>${l}</button>`).join('')}</div>
 <div class="two"><div class="card"><div class="head"><h2>Last 7 days</h2><small>attendance rate</small></div>${week()}</div>
@@ -121,25 +130,46 @@ return `<div class="card"><h2 style="margin-bottom:10px">View</h2>${viewSwitch()
 <div class="card"><h2 style="margin-bottom:10px">Color themes</h2><div class="swatches">${P.map((p,i)=>`<button class="btn ${T.n==i?'on':''}" data-act="pre" data-id="${i}"><i style="background:linear-gradient(135deg,${p[1]},${p[2]})"></i>${p[0]}</button>`).join('')}</div></div>
 <div class="card"><div class="form">${col('p','Primary')}${col('a','Accent')}${col('bg','Background')}<label>Corner radius<input type="range" data-t="r" min="4" max="30" value="${+T.r}"></label></div>${btn('dark',T.dark?'sun':'moon',T.dark?'Light mode':'Dark mode')}</div>`},
 
-abt(){return `<div class="card" style="text-align:center"><img src="icon-192.png" alt="PNHS logo" class="seal"><h2>Smart Attendance Management System</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2026 Passi National High School</p></div>`}
+abt(){return `<div class="card" style="text-align:center">${logo('xl')}<h2>Smart Attendance Management System</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2026 Passi National High School</p></div>`}
 };
 const picker=()=>`<select id="pick" class="noprint" aria-label="Student">${S.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
 const viewSwitch=()=>`<div class="seg">${[['auto','auto','Auto'],['web','monitor','Web'],['phone','phone','Phone']].map(([k,i,l])=>`<button class="${pref==k?'on':''}" data-act="layout" data-id="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
 
 /* ---------- frame ---------- */
 const nav=(k)=>`<button class="nav ${view==k?'on':''}" data-act="go" data-v="${k}">${ic(V[k][1])}<span>${V[k][0]}</span>${k=='ann'&&N.length?`<span class="badge">${N.length}</span>`:''}</button>`;
+const aiNav=()=>`<button class="nav ai-nav" data-act="ai">${ic('spark')}<span>AI Assistant</span></button>`;
 const logout=()=>window.cloudLogout?`<button class="nav" data-act="logout">${ic('out')}<span>Log out</span></button>`:'';
 let last;
 function draw(){
  if(!S.some(x=>x.id==sel))sel=S[0]?.id;
  sessionStorage.setItem('view',view);
- $('side').innerHTML=`<div class="brand"><img src="icon-192.png" alt="PNHS logo"><div><b>Passi National High School</b><small>Smart Attendance</small></div></div>${Object.keys(V).map(nav).join('')}${logout()}`;
- $('top').innerHTML=`<img src="icon-192.png" alt="" width="36" height="36" style="border-radius:50%"><div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${navigator.onLine?'Online':'Offline'}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button><button class="btn wide" data-act="install">${ic('down')}Install</button>`;
- const tabs=['dash','att','stu','rep'];
- $('tabs').innerHTML=tabs.map(k=>`<button class="${view==k?'on':''}" data-act="go" data-v="${k}">${ic(V[k][1])}${k=='dash'?'Home':V[k][0]}</button>`).join('')+`<button class="${tabs.includes(view)?'':'on'}" data-act="more">${ic('grid')}More</button>`;
+ $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>Smart Attendance</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
+ document.documentElement.style.setProperty('--t',-performance.now()/1000+'s');
+ $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${navigator.onLine?'Online':'Offline'}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
+ const tabs=['dash','att','stu'];
+ const tb=tabs.map(k=>`<button class="${view==k?'on':''}" data-act="go" data-v="${k}">${ic(V[k][1])}${k=='dash'?'Home':V[k][0]}</button>`);
+ tb.splice(2,0,`<button class="aitab" data-act="ai" aria-label="AI Assistant"><span>${ic('spark')}</span>AI</button>`);
+ $('tabs').innerHTML=tb.join('')+`<button class="${tabs.includes(view)?'':'on'}" data-act="more">${ic('grid')}More</button>`;
  const m=$('main'),fresh=view!==last;last=view;const top=fresh?0:m.scrollTop;
  m.classList.toggle('enter',fresh);m.innerHTML=`<div class="stack">${screens[view]()}</div>`;m.scrollTop=top;
+ if(fresh&&!calm())countUp(m);
 }
+function countUp(root){root.querySelectorAll('.stat b,.ring b').forEach(el=>{const end=parseInt(el.textContent),suffix=el.textContent.replace(/\d+/,'');if(!end)return;const t0=performance.now();
+ (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=Math.round(end*(1-(1-k)**3))+suffix;if(k<1&&el.isConnected)requestAnimationFrame(step)})(t0)})}
+function confetti(){if(calm())return;const box=document.createElement('div');box.className='confetti';box.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#f2b705','#1c2f80','#10b981','#f43f5e','#38bdf8'][i%5]};animation-delay:${Math.random()*.5}s;--x:${Math.random()*160-80}px"></i>`).join('');document.body.append(box);setTimeout(()=>box.remove(),2600)}
+/* ---------- install ---------- */
+function installHelp(){
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/mac/i.test(ua)&&navigator.maxTouchPoints>1);
+ const steps=!isSecureContext?['Installing only works on a secure <b>https://</b> address','Upload all files to Firebase Hosting, Netlify or GitHub Pages','Open that link, then tap <b>Install app</b> again']
+ :/FBAN|FBAV|Messenger|Instagram/i.test(ua)?['This in-app browser cannot install apps','Open the menu and choose <b>Open in browser</b>','Then tap <b>Install app</b> again']
+ :ios?['Tap the <b>Share</b> button in your browser','Scroll down and choose <b>Add to Home Screen</b>','Tap <b>Add</b>']
+ :/android/i.test(ua)?['Open the browser menu <b>&#8942;</b>','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm with <b>Install</b>']
+ :['In Chrome or Edge, click the <b>install icon</b> at the right of the address bar','Or open the menu and look for <b>Install this app</b>','Already installed? Open it from your apps list'];
+ $('sheet').innerHTML=`<div class="guide">${logo('lg')}<h2>Install PNHS Attendance</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn primary" data-act="close">Got it</button></div>`;$('sheet').hidden=false}
+async function install(){
+ if(!ask)return installHelp();
+ const p=ask;ask=window.__bip=null;try{await p.prompt();await p.userChoice}catch(e){installHelp()}draw()}
+addEventListener('appinstalled',()=>{ask=window.__bip=null;toast('App installed! Open it from your home screen.');draw()});
 function layout(){
  $('vp').content=pref=='web'&&screen.width<820?'width=1100':'width=device-width,initial-scale=1,viewport-fit=cover';
  const phone=pref=='phone'||pref=='auto'&&innerWidth<820,h=document.documentElement;
@@ -155,19 +185,21 @@ function theme(){
 function setMark(id,k){(R[date]=R[date]||{})[id]=k;save('records',R)}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const cell=v=>'"'+String(v).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
-let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+let ask=window.__bip||null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;draw()});
 const act={
+ ai:d=>{window.openAI&&openAI(d.id);return false},
  go:d=>{view=d.v;find='';cls=''},
- more:()=>{$('sheet').innerHTML=`<div><div class="more">${['pro','grd','sch','ann','thm','abt'].map(nav).join('')}<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>${logout()}</div></div>`;$('sheet').hidden=false;return false},
+ more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
  logout:()=>{window.cloudLogout();return false},
  layout:d=>{pref=d.id;save('layout',pref);layout()},
  dark:()=>{T.dark=!T.dark;theme()},
  pre:d=>{const p=P[d.id];Object.assign(T,{n:+d.id,p:p[1],a:p[2],bg:p[3]});theme()},
- install:()=>{if(ask){ask.prompt();ask=null}else toast('Chrome menu > Add to Home screen. iPhone: Share > Add to Home Screen.');return false},
+ install:()=>{install();return false},
+ close:()=>false,
  open:d=>{sel=+d.id;view='pro'},
  q:d=>{q=+d.id},
  mark:d=>setMark(d.id,d.k),
- all:()=>{shown().forEach(x=>{if(!stat(date,x))setMark(x.id,'Present')});toast('All unmarked students are now Present')},
+ all:()=>{shown().forEach(x=>{if(!stat(date,x))setMark(x.id,'Present')});toast('All unmarked students are now Present');confetti()},
  clear:()=>{if(!confirm('Clear attendance for the listed students on '+date+'?'))return false;shown().forEach(x=>{if(R[date])delete R[date][x.id]});save('records',R)},
  scan:()=>{const v=$('scan').value.trim().toLowerCase();if(!v)return false;const hit=S.filter(x=>String((I[x.id]||{}).lrn||'').toLowerCase()==v||x.n.toLowerCase()==v);if(hit.length!=1){toast(hit.length?'More than one match. Please use the LRN.':'No match found');return false}setMark(hit[0].id,'Present');draw();toast(hit[0].n+': Present');$('scan').focus();return false},
  add:()=>{const n=$('nm').value.trim();if(!n){toast('Enter a name');return false}S.push({id:Date.now(),n,c:$('cl').value.trim()});save('students',S);toast(n+' added')},
@@ -220,3 +252,15 @@ addEventListener('online',draw);addEventListener('offline',draw);addEventListene
 theme();layout();draw();
 document.body.insertAdjacentHTML('beforeend','<button class="btn exit">Back to web view</button>');
 document.querySelector('.exit').onclick=()=>{act.layout({id:'web'});draw()};
+
+let today=day(),pending=false;
+const busy=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&$('main').contains(document.activeElement);
+window.syncData=()=>{S=load('students',S);R=load('records',{});I=load('info',{});G=load('grades',{});C=load('sched',[]);N=load('news',[]);if(busy())pending=true;else draw()};
+$('main').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){pending=false;draw()}},200));
+const rollover=()=>{const t=day();if(t==today)return;if(date==today)date=t;if(month==today.slice(0,7))month=t.slice(0,7);today=t;draw()};
+addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});setInterval(rollover,30000);
+/* splash: once per session, tap to skip */
+(()=>{const s=$('splash');if(!s)return;if(sessionStorage.getItem('splash'))return s.remove();
+ const go=()=>{sessionStorage.setItem('splash','1');s.classList.add('out');setTimeout(()=>s.remove(),600)};s.onclick=go;setTimeout(go,calm()?300:2600)})();
+addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.nav,.mark,.quick button');if(!b||calm())return;const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='ripple';
+ d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;b.append(d);setTimeout(()=>d.remove(),600)});

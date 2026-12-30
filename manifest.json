@@ -1,1 +1,66 @@
-{"name": "PNHS Smart Attendance", "short_name": "PNHS Attendance", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1c2f80", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+ "name": "PNHS Smart Attendance",
+ "short_name": "PNHS Attendance",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0a1440",
+ "theme_color": "#1c2f80",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "./",
+ "scope": "./",
+ "description": "Smart Attendance for Passi National High School",
+ "lang": "en",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "shortcuts": [
+  {
+   "name": "Take attendance",
+   "url": "./?v=att"
+  },
+  {
+   "name": "Students",
+   "url": "./?v=stu"
+  },
+  {
+   "name": "AI Assistant",
+   "url": "./?ai=1"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "screen-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Dashboard (web)"
+  },
+  {
+   "src": "screen-phone.png",
+   "sizes": "390x844",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Dashboard (phone)"
+  }
+ ]
+}

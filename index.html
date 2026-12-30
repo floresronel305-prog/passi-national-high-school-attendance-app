@@ -1,11 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1c2f80">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e})</script>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PNHS Attendance">
+<link rel="preload" as="image" href="logo-core.png"><link rel="preload" as="image" href="logo-gear.png">
 <title>Smart Attendance, Passi National High School</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css"></head><body>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ultra.css"></head><body>
+<div id="splash" aria-hidden="true"><span class="logo xl" aria-hidden="true"><img src="logo-gear.png" alt=""><img src="logo-core.png" alt=""><i class="halo"></i><i class="orbit"></i><i class="flame"></i><i class="sparks"><b></b><b></b><b></b><b></b><b></b><b></b></i></span><b>Passi National High School</b><small>Smart Attendance</small><i></i></div>
 <div id="shell">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <aside id="side"></aside>
   <div id="col">
     <header id="top"></header>
@@ -13,9 +18,13 @@
   </div>
   <nav id="tabs" aria-label="Menu"></nav>
   <div id="sheet" hidden></div>
+  <button id="fab" aria-label="AI Assistant"><i class="ai-orb"></i><span>Ask AI</span></button>
+  <aside id="ai" aria-label="AI Assistant" hidden></aside>
 </div>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
+<script type="module">import c from './firebase-config.js';window.AI_URL=c.aiUrl||''</script>
+<script src="ai.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body></html>

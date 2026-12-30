@@ -4,7 +4,8 @@ const box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:var(--bg)';
 document.body.append(box);
 box.className='authbg';
-const card=h=>box.innerHTML='<div class="card authcard"><img src="icon-192.png" alt="PNHS logo"><small>Passi National High School</small>'+h+'</div>';
+box.addEventListener('click',e=>{if(e.target.closest('#inst')){install().then(()=>{const g=document.getElementById('sheet');if(!g.hidden){g.style.zIndex=130;document.body.append(g);g.onclick=ev=>{if(ev.target===g||ev.target.closest('[data-act=close]'))g.hidden=true}}});}});
+const card=h=>box.innerHTML='<div class="card authcard"><span class="logo lg" aria-hidden="true"><img src="logo-gear.png" alt=""><img src="logo-core.png" alt=""><i class="halo"></i><i class="orbit"></i><i class="flame"></i></span><small>Passi National High School</small>'+h+(matchMedia('(display-mode: standalone)').matches?'':'<button class="btn" id="inst">Install app</button>')+'</div>';
 async function start(){
   if(['PALITAN','REPLACE_ME'].includes(config.apiKey)){card('<h2>Firebase is not set up yet</h2><p>Add your config to firebase-config.js. See SETUP.txt.</p><button class="btn primary" id="demo">Try the demo (this device only)</button>');
     box.querySelector('#demo').onclick=()=>{sessionStorage.setItem('demo','1');box.remove()};
@@ -21,6 +22,7 @@ async function start(){
   const login=msg=>{card('<h2>Admin login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"><input id="pw" type="password" placeholder="Password" aria-label="Password"><button class="btn primary" id="in">Log in</button><p role="alert">'+(msg||'')+'</p>');
     box.querySelector('#pw').onkeydown=e=>{if(e.key==='Enter')box.querySelector('#in').click()};
     box.querySelector('#in').onclick=()=>A.signInWithEmailAndPassword(auth,box.querySelector('#em').value,box.querySelector('#pw').value).catch(()=>login('Wrong email or password, or no internet connection.'))};
+  window.cloudToken=()=>auth.currentUser?auth.currentUser.getIdToken():null;
   window.cloudLogout=async()=>{ready=false;stop&&stop();wipe();await A.signOut(auth);location.reload()};
   A.onAuthStateChanged(auth,async user=>{
     if(!user){wipe();return login()}
@@ -31,7 +33,8 @@ async function start(){
       if(changed)return location.reload();
       ready=true;box.hidden=true;box.style.display='none';window.dispatchEvent(new Event('cloud-ready'));
       stop=D.onSnapshot(D.collection(db,'app'),s=>{
-        if(s.docChanges().some(c=>!c.doc.metadata.hasPendingWrites&&KEYS.includes(c.doc.id)&&localStorage.getItem(c.doc.id)!==c.doc.data().v))location.reload()});
+        if(s.docChanges().some(c=>!c.doc.metadata.hasPendingWrites&&KEYS.includes(c.doc.id)&&localStorage.getItem(c.doc.id)!==c.doc.data().v)){
+          s.forEach(d=>{if(KEYS.includes(d.id)&&!d.metadata.hasPendingWrites)set(d.id,d.data().v)});window.syncData();toast('Updated from another device')}});
     }catch(e){wipe();await A.signOut(auth);login('This account has no access, or the server has a problem.')}
   });
 }
