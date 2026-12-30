@@ -1,7 +1,7 @@
-// Palitan ng config mula sa Firebase Console > Project settings > Your apps > Web
+// Replace with the config from Firebase Console > Project settings > Your apps > Web
 export default {
-  apiKey: "PALITAN",
-  authDomain: "PALITAN.firebaseapp.com",
-  projectId: "PALITAN",
-  appId: "PALITAN"
+  apiKey: "REPLACE_ME",
+  authDomain: "REPLACE_ME.firebaseapp.com",
+  projectId: "REPLACE_ME",
+  appId: "REPLACE_ME"
 };

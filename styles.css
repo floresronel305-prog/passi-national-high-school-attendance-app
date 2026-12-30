@@ -99,3 +99,67 @@ input[type=color]{padding:4px}input[type=range]{padding:0;border:0;accent-color:
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#side,#top,#tabs,#toast,.noprint,.exit{display:none!important}#shell,.framed #shell{display:block;height:auto;width:auto;overflow:visible;border:0}#main{overflow:visible}.card{box-shadow:none}body{background:#fff}}
+
+/* ---------- refined look ---------- */
+:root{--gold:#f2b705;--shadow:0 1px 2px rgba(16,32,80,.05),0 12px 32px -12px rgba(16,32,80,.14)}
+body{background:radial-gradient(900px 500px at 100% -10%,color-mix(in srgb,var(--p) 11%,transparent),transparent 70%),radial-gradient(700px 500px at 0 110%,color-mix(in srgb,var(--a) 10%,transparent),transparent 70%),var(--bg)}
+h2{font-size:1.06rem}
+.card{box-shadow:var(--shadow);padding:20px}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
+.btn.primary{box-shadow:0 8px 18px -8px var(--p)}
+
+/* sidebar is always school navy */
+#side{--ink:#fff;--mut:#b9c4e4;color:var(--ink);border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--p) 62%,#050b1f),color-mix(in srgb,var(--p) 30%,#050b1f))}
+.brand{padding:0 4px 16px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand img{box-shadow:0 0 0 3px var(--gold)}.brand small{color:var(--gold);font-weight:700}
+#side .nav:hover{background:rgba(255,255,255,.09)}
+#side .nav.on{background:#fff;color:#14215c;box-shadow:inset 4px 0 0 var(--gold),0 10px 22px -10px rgba(0,0,0,.6)}
+#top{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px)}
+
+.hero{position:relative;padding:30px;box-shadow:0 24px 48px -24px var(--p);background:linear-gradient(125deg,color-mix(in srgb,var(--p) 55%,#050b1f),var(--p) 70%,color-mix(in srgb,var(--p) 60%,var(--a)))}
+.hero::before{content:"";position:absolute;right:90px;top:50%;width:300px;height:300px;translate:0 -50%;background:url(icon-512.png) center/cover;border-radius:50%;opacity:.13;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,var(--gold),var(--a))}
+.hero>div{position:relative}.hero h2{font-size:1.85rem;margin:2px 0 4px}
+.hero .btn{background:var(--gold);border-color:var(--gold);color:#14215c;font-weight:800}
+.ringbox{display:grid;justify-items:center;gap:6px;font-weight:700}.ringbox small{color:#fff}
+.ring{width:120px;height:120px;background:conic-gradient(var(--gold) calc(var(--v)*1%),rgba(255,255,255,.2) 0)}.ring b{width:96px;height:96px;font-size:1.6rem}
+
+.stat,.quick button{transition:translate .2s,box-shadow .2s,border-color .2s}
+.stat:hover,.quick button:hover{translate:0 -3px;border-color:color-mix(in srgb,var(--c,var(--p)) 45%,var(--line));box-shadow:0 18px 32px -18px color-mix(in srgb,var(--c,var(--p)) 60%,transparent)}
+.stat{overflow:hidden}.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c,var(--p))}
+.quick button{font-size:13px}
+.row{transition:background .15s}.row:hover{background:color-mix(in srgb,var(--p) 5%,transparent)}
+.av{box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 14%,transparent)}
+.bars i{border-radius:10px 10px 4px 4px}.bars>div:last-child{color:var(--ink);font-weight:800}.bars>div:last-child i{background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 65%,#c2410c))}
+.meter i{background:linear-gradient(90deg,var(--p),var(--a));transition:width .4s}
+.mark:hover{border-color:var(--c);color:var(--c)}.mark.on:hover{color:#fff}
+th{text-transform:uppercase;letter-spacing:.05em;font-size:11px}tr:nth-child(even) td{background:color-mix(in srgb,var(--p) 4%,transparent)}
+.seal{width:130px;height:130px;border-radius:50%;margin:8px auto 16px;box-shadow:0 0 0 5px var(--gold),0 18px 36px -14px rgba(16,32,80,.45)}
+.empty svg.i{width:64px;height:64px;padding:15px;border-radius:50%;color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent)}
+
+/* sign-in screen */
+.authbg{background:linear-gradient(150deg,#0a1440,#1c2f80 60%,#31479f)!important;overflow:auto}
+.authcard{width:min(390px,100%);padding:30px 26px;gap:12px;text-align:center;border:0;border-top:6px solid var(--gold);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);animation:rise .5s}
+.authcard img{width:96px;height:96px;border-radius:50%;justify-self:center;box-shadow:0 0 0 4px var(--gold)}
+
+/* dark mode readability (--on flips with the primary colour) */
+.dark .nav.on,.dark .seg button.on{color:var(--ink)}.dark #side .nav.on{color:#14215c}
+.dark .phone #tabs button.on,.dark.phone #tabs button.on{color:color-mix(in srgb,var(--p) 45%,#fff)}
+
+.phone .card{padding:16px}.phone .hero{padding:20px}.phone .hero::before{right:-70px;width:220px;height:220px}
+.phone .hero h2{font-size:1.35rem}.phone .ring{width:92px;height:92px}.phone .ring b{width:72px;height:72px;font-size:1.15rem}
+.phone .more .nav.on{background:var(--p);color:var(--on)}
+@media print{body{background:#fff}.card{border-color:#ccc}}
+
+/* clean gradients: stay in the primary hue, keep the accent for highlights */
+.btn.primary,.phone .more .nav.on{background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 82%,#fff))}
+.av{background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 68%,#fff))}
+.hero{background:linear-gradient(125deg,color-mix(in srgb,var(--p) 55%,#050b1f),var(--p) 65%,color-mix(in srgb,var(--p) 78%,#fff))}
+.meter i{background:var(--p)}
+.who{min-width:150px}.phone .row .who{min-width:130px}.phone .row>.btn.icon{width:38px;min-height:38px}.phone .row:has(>.btn.icon){gap:6px}
+/* dark mode: lift dark primaries so icons and highlights stay visible */
+.dark .quick .chip,.dark .row>.chip,.dark .empty svg.i{color:color-mix(in srgb,var(--p) 40%,#fff);background:color-mix(in srgb,var(--p) 45%,transparent)}
+.dark.phone #tabs button.on svg.i{background:color-mix(in srgb,var(--p) 70%,transparent)}
+.dark .meter i{background:color-mix(in srgb,var(--p) 55%,#fff)}
+.dark .bars i{background:color-mix(in srgb,var(--p) 55%,#fff)}.dark .bars>div:last-child i{background:var(--gold)}

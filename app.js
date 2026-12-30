@@ -29,18 +29,20 @@ out:'<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ---------- data ---------- */
-const P=[['Sky Blue','#0284c7','#06b6d4','#f3f8fc'],['Ocean','#1d4ed8','#0891b2','#eef5ff'],['Purple','#7c3aed','#a855f7','#f8f6ff'],['Emerald','#047857','#10b981','#f2faf7'],['Rose','#be185d','#f472b6','#fff5f9'],['Sunset','#c2410c','#f59e0b','#fff8f2'],['Navy (PNHS)','#1e3a8a','#3b82f6','#f4f6fc'],['Slate','#475569','#94a3b8','#f6f7f9'],['Mint','#0f766e','#2dd4bf','#f2fbf9'],['Indigo','#4338ca','#8b5cf6','#f6f5ff'],['Cherry','#b91c1c','#e11d48','#fff5f5'],['Gold','#92700c','#d4a72c','#fdfaf0']];
+const P=[['PNHS','#1c2f80','#f2b705','#f4f6fb'],['Sky Blue','#0284c7','#06b6d4','#f3f8fc'],['Ocean','#1d4ed8','#0891b2','#eef5ff'],['Purple','#7c3aed','#a855f7','#f8f6ff'],['Emerald','#047857','#10b981','#f2faf7'],['Rose','#be185d','#f472b6','#fff5f9'],['Sunset','#c2410c','#f59e0b','#fff8f2'],['Navy','#1e3a8a','#3b82f6','#f4f6fc'],['Slate','#475569','#94a3b8','#f6f7f9'],['Mint','#0f766e','#2dd4bf','#f2fbf9'],['Indigo','#4338ca','#8b5cf6','#f6f5ff'],['Cherry','#b91c1c','#e11d48','#fff5f5'],['Gold','#92700c','#d4a72c','#fdfaf0']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Puno na ang storage. Hindi na-save.')}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage is full. Changes were not saved.')}};
 let S=load('students',['A','B','C','D','E'].map((n,i)=>({id:i+1,n:'Sample Student '+n,c:['Grade 11 - STEM','Grade 11 - ABM','Grade 12 - HUMSS','Grade 12 - GAS','Grade 11 - TVL'][i]}))),
 R=load('records',{}),I=load('info',{}),G=load('grades',{}),C=load('sched',[]),N=load('news',[]);
-let T=Object.assign({n:0,p:P[0][1],a:P[0][2],bg:P[0][3],dark:false,r:20},load('theme2',{}));
+const old=load('theme2',null);
+if(old&&old.n>=0)old.n++; // preset list gained one entry at the top
+let T=Object.assign({n:0,p:P[0][1],a:P[0][2],bg:P[0][3],dark:false,r:20},load('theme3',null)||(old&&(old.n!=1||old.dark)?old:{}));
 let pref=load('layout','auto');
 
 const day=(d=new Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ST=[['Present','ok'],['Late','clock'],['Absent','x'],['Excused','shield']];
 const SUB=['English','Filipino','Mathematics','Science','Araling Panlipunan','MAPEH','TLE','ESP'];
-const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Magulang / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser']];
+const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Parent / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser']];
 const V={dash:['Dashboard','home'],att:['Attendance','check'],stu:['Students','users'],pro:['Profile','id'],grd:['Grades','chart'],sch:['Schedule','calendar'],rep:['Reports','file'],ann:['Announcements','bell'],thm:['Themes','sliders'],abt:['About','info']};
 let view=sessionStorage.getItem('view'),date=day(),q=1,sel,find='',cls='',month=day().slice(0,7),from='',to='';
 if(!V[view])view='dash';
@@ -63,62 +65,63 @@ const ib=(act,icon,title,id,cl='')=>`<button class="btn icon ${cl}" data-act="${
 const empty=(icon,t)=>`<div class="empty">${ic(icon)}<p>${t}</p></div>`;
 const person=(x,sub,act='open')=>`<button class="who" data-act="${act}" data-id="${x.id}"><span class="av">${esc(x.n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(-2).join('').toUpperCase())}</span><span><b>${esc(x.n)}</b><small>${esc(sub??cname(x))}</small></span></button>`;
 const tile=(icon,c,l,n)=>`<div class="card stat" style="--c:${c}"><span class="chip">${ic(icon)}</span><div><b>${n}</b><small>${l}</small></div></div>`;
-const searchBar=()=>`<input class="grow" id="find" type="search" placeholder="Hanapin ang pangalan, class o LRN" aria-label="Search" value="${esc(find)}"><select id="cls" class="grow" aria-label="Class"><option value="">Lahat ng class</option>${classes().map(c=>`<option ${c==cls?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+const searchBar=()=>`<input class="grow" id="find" type="search" placeholder="Search name, class or LRN" aria-label="Search" value="${esc(find)}"><select id="cls" class="grow" aria-label="Class"><option value="">All classes</option>${classes().map(c=>`<option ${c==cls?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
 const field=(id,l,v,t='text')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v)}"></label>`;
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
 function week(){let h='';for(let i=6;i>=0;i--){const d=new Date;d.setDate(d.getDate()-i);const p=rate(day(d));h+=`<div><span>${p}%</span><i style="height:${p*.7}%"></i>${d.toLocaleDateString('en',{weekday:'short'})}</div>`}return `<div class="bars">${h}</div>`}
 
 /* ---------- screens ---------- */
 const screens={
 dash(){const t=day(),marked=S.filter(x=>stat(t,x)),risk=atRisk();
-return `<div class="hero"><div><p>${new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</p><h2>Welcome back, Admin!</h2><p>${marked.length} sa ${S.length} students ang namarkahan ngayon.</p><p style="margin-top:12px">${btn('go','check','Mag-attendance','',"data-v=att")}</p></div><div class="ring" style="--v:${rate(t)}"><b>${rate(t)}%</b></div></div>
+return `<div class="hero"><div><p>${new Date().toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${greet()}, Admin!</h2><p>${marked.length} of ${S.length} students marked today.</p><p style="margin-top:12px">${btn('go','check','Take attendance','',"data-v=att")}</p></div><div class="ringbox"><div class="ring" style="--v:${rate(t)}"><b>${rate(t)}%</b></div><small>Present today</small></div></div>
 <div class="stats">${tile('users','#2563eb','Total students',S.length)}${ST.map(([k,i],n)=>tile(i,['var(--ok)','var(--late)','var(--bad)','var(--exc)'][n],k+' today',count(t,k))).join('')}${tile('grid','#0891b2','Classes',classes().length)}</div>
 <div class="quick">${[['stu','plus','Add student'],['rep','file','Reports'],['sch','calendar','Schedule'],['ann','bell','Announce']].map(([v,i,l])=>`<button class="card" data-act="go" data-v="${v}"><span class="chip">${ic(i)}</span>${l}</button>`).join('')}</div>
-<div class="two"><div class="card"><div class="head"><h2>Huling 7 araw</h2><small>attendance rate</small></div>${week()}</div>
-<div class="card"><h2>Bawat class ngayon</h2>${classes().map(c=>{const p=rate(t,S.filter(x=>cname(x)==c));return `<div class="row"><span style="flex:1;min-width:120px">${esc(c)}</span><span class="meter"><i style="width:${p}%"></i></span><b>${p}%</b></div>`}).join('')||empty('grid','Wala pang class.')}</div>
-<div class="card"><h2>Kailangang i-follow up</h2><small>3 o higit pang absent</small>${risk.slice(0,6).map(([x,n])=>`<div class="row">${person(x)}<span class="tag Absent">${n} absent</span></div>`).join('')||empty('shield','Walang student na may 3+ absent.')}</div>
-<div class="card"><h2>Latest na announcement</h2>${N.slice(0,3).map(n=>`<div class="row">${esc(n)}</div>`).join('')||empty('bell','Wala pang announcement.')}</div></div>`},
+<div class="two"><div class="card"><div class="head"><h2>Last 7 days</h2><small>attendance rate</small></div>${week()}</div>
+<div class="card"><h2>Classes today</h2>${classes().map(c=>{const p=rate(t,S.filter(x=>cname(x)==c));return `<div class="row"><span style="flex:1;min-width:120px">${esc(c)}</span><span class="meter"><i style="width:${p}%"></i></span><b>${p}%</b></div>`}).join('')||empty('grid','No classes yet.')}</div>
+<div class="card"><h2>Needs follow-up</h2><small>3 or more absences</small>${risk.slice(0,6).map(([x,n])=>`<div class="row">${person(x)}<span class="tag Absent">${n} absent</span></div>`).join('')||empty('shield','No students with 3 or more absences.')}</div>
+<div class="card"><h2>Latest announcements</h2>${N.slice(0,3).map(n=>`<div class="row">${esc(n)}</div>`).join('')||empty('bell','No announcements yet.')}</div></div>`},
 
 att(){const list=shown();
-return `<div class="card"><div class="head"><h2>Quick check-in</h2><small>I-type o i-scan ang LRN, tapos Enter</small></div><div class="tools"><input class="grow" id="scan" placeholder="LRN o buong pangalan" aria-label="LRN or name" autocomplete="off">${btn('scan','ok','Present','primary')}</div></div>
+return `<div class="card"><div class="head"><h2>Quick check-in</h2><small>Type or scan an LRN, then press Enter</small></div><div class="tools"><input class="grow" id="scan" placeholder="LRN or full name" aria-label="LRN or name" autocomplete="off">${btn('scan','ok','Present','primary')}</div></div>
 <div class="card"><div class="tools"><input type="date" id="d" value="${date}" class="grow" aria-label="Date">${searchBar()}</div>
 <div class="tools" style="margin-top:10px">${btn('all','ok','Mark all present','primary')}${btn('clear','x','Clear')}<span class="mut">${list.filter(x=>stat(date,x)).length}/${list.length} marked</span></div></div>
-<div class="card">${list.map(x=>{const s=stat(date,x),ph=(I[x.id]||{}).phone;return `<div class="row">${person(x)}${(s=='Absent'||s=='Late')&&ph?`<a class="btn" href="sms:${esc(String(ph).replace(/[^\d+]/g,''))}?body=${encodeURIComponent(`Magandang araw po. Si ${x.n} ay ${s} noong ${date}. - Passi National High School`)}">${ic('msg')}Text guardian</a>`:''}<div class="marks">${ST.map(([k,i])=>`<button class="mark ${k} ${s==k?'on':''}" data-act="mark" data-id="${x.id}" data-k="${k}" aria-pressed="${s==k}">${ic(i)}${k}</button>`).join('')}</div></div>`}).join('')||empty('search','Walang nahanap.')}</div>`},
+<div class="card">${list.map(x=>{const s=stat(date,x),ph=(I[x.id]||{}).phone;return `<div class="row">${person(x)}${(s=='Absent'||s=='Late')&&ph?`<a class="btn" href="sms:${esc(String(ph).replace(/[^\d+]/g,''))}?body=${encodeURIComponent(`Good day. ${x.n} was marked ${s} on ${date}. - Passi National High School`)}">${ic('msg')}Text guardian</a>`:''}<div class="marks">${ST.map(([k,i])=>`<button class="mark ${k} ${s==k?'on':''}" data-act="mark" data-id="${x.id}" data-k="${k}" aria-pressed="${s==k}">${ic(i)}${k}</button>`).join('')}</div></div>`}).join('')||empty('search','No results found.')}</div>`},
 
 stu(){const list=shown();
-return `<div class="card"><h2 style="margin-bottom:10px">Magdagdag ng student</h2><div class="tools"><input class="grow" id="nm" placeholder="Pangalan" aria-label="Student name"><input class="grow" id="cl" placeholder="Grade at section" aria-label="Grade and section">${btn('add','plus','Add','primary')}</div>
-<details style="margin-top:12px"><summary>Maramihang pag-add</summary><textarea id="bulk" placeholder="Isang student bawat linya:&#10;Juan Dela Cruz, Grade 11 - STEM" style="margin:8px 0" aria-label="Bulk list"></textarea>${btn('bulk','up','Import list')}</details></div>
-<div class="card"><div class="tools">${searchBar()}</div>${list.map(x=>`<div class="row">${person(x)}${ib('open','id','Profile',x.id)}${ib('edit','edit','I-edit',x.id)}${ib('del','trash','Burahin',x.id,'danger')}</div>`).join('')||empty('users','Walang student.')}</div>`},
+return `<div class="card"><h2 style="margin-bottom:10px">Add a student</h2><div class="tools"><input class="grow" id="nm" placeholder="Full name" aria-label="Student name"><input class="grow" id="cl" placeholder="Grade and section" aria-label="Grade and section">${btn('add','plus','Add','primary')}</div>
+<details style="margin-top:12px"><summary>Add many at once</summary><textarea id="bulk" placeholder="One student per line:&#10;Juan Dela Cruz, Grade 11 - STEM" style="margin:8px 0" aria-label="Bulk list"></textarea>${btn('bulk','up','Import list')}</details></div>
+<div class="card"><div class="tools">${searchBar()}</div>${list.map(x=>`<div class="row">${person(x)}${ib('open','id','Profile',x.id)}${ib('edit','edit','Edit',x.id)}${ib('del','trash','Delete',x.id,'danger')}</div>`).join('')||empty('users','No students found.')}</div>`},
 
-pro(){const x=S.find(s=>s.id==sel);if(!x)return `<div class="card">${empty('users','Magdagdag muna ng student.')}</div>`;
+pro(){const x=S.find(s=>s.id==sel);if(!x)return `<div class="card">${empty('users','Add a student first.')}</div>`;
 const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),t=tally(x);
 let cal=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span class="h">${d}</span>`).join('')+'<span class="x"></span>'.repeat(first);
 for(let d=1;d<=n;d++){const s=stat(month+'-'+String(d).padStart(2,'0'),x);cal+=`<span class="${ST.some(v=>v[0]==s)?s:''}" title="${esc(s||'')}">${d}</span>`}
 return `${picker()}<div class="card"><div class="head">${person(x)}${btn('go','chart','Grades','',"data-v=grd")}</div><div class="tools">${ST.map(([k],i)=>`<span class="tag ${k}">${k}: ${t[i]}</span>`).join('')}</div></div>
 <div class="two"><div class="card"><div class="head"><h2>Attendance calendar</h2><input type="month" id="month" value="${month}" style="width:auto" aria-label="Month"></div><div class="cal">${cal}</div></div>
-<div class="card"><h2 style="margin-bottom:10px">Impormasyon</h2><div class="form">${F.map(f=>field('i_'+f[0],f[1],(I[x.id]||{})[f[0]],f[2])).join('')}</div>${btn('info','ok','Save profile','primary')}</div></div>`},
+<div class="card"><h2 style="margin-bottom:10px">Information</h2><div class="form">${F.map(f=>field('i_'+f[0],f[1],(I[x.id]||{})[f[0]],f[2])).join('')}</div>${btn('info','ok','Save profile','primary')}</div></div>`},
 
-grd(){const x=S.find(s=>s.id==sel);if(!x)return `<div class="card">${empty('users','Magdagdag muna ng student.')}</div>`;
+grd(){const x=S.find(s=>s.id==sel);if(!x)return `<div class="card">${empty('users','Add a student first.')}</div>`;
 const g=(G[x.id]||{})[q]||{},v=SUB.map(s=>g[s]).filter(n=>n!=null),avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
-return `${picker()}<div class="card"><div class="head"><div><h2>${esc(x.n)}, Quarter ${q}</h2><small>${esc(cname(x))}</small></div><div>${avg==null?'<small>Wala pang grade</small>':`<b style="font-size:1.6rem">${avg.toFixed(2)}</b> <span class="tag ${avg>=75?'Present':'Absent'}">${avg>=75?'Passed':'Below 75'}</span>`}</div></div>
+return `${picker()}<div class="card"><div class="head"><div><h2>${esc(x.n)}, Quarter ${q}</h2><small>${esc(cname(x))}</small></div><div>${avg==null?'<small>No grades yet</small>':`<b style="font-size:1.6rem">${avg.toFixed(2)}</b> <span class="tag ${avg>=75?'Present':'Absent'}">${avg>=75?'Passed':'Below 75'}</span>`}</div></div>
 <div class="seg noprint" style="margin-bottom:14px">${[1,2,3,4].map(n=>`<button class="${q==n?'on':''}" data-act="q" data-id="${n}">Q${n}</button>`).join('')}</div>
 <div class="form">${SUB.map((s,i)=>field('g'+i,s,g[s],'number')).join('')}</div><div class="tools noprint">${btn('grades','ok','Save grades','primary')}${btn('print','print','Print')}</div></div>`},
 
-sch(){return `<div class="card noprint"><div class="form">${field('c_d','Araw','')}${field('c_t','Oras','','time')}${field('c_s','Subject','')}${field('c_c','Class at room','')}</div>${btn('addc','plus','Add schedule','primary')}</div>
-<div class="card">${C.map((r,i)=>`<div class="row"><span class="chip">${ic('calendar')}</span><div style="flex:1"><b>${esc(r[2])}</b><br><small>${esc([r[0],r[1],r[3]].filter(Boolean).join(' · '))}</small></div>${ib('delc','trash','Burahin',i,'danger noprint')}</div>`).join('')||empty('calendar','Wala pang schedule.')}</div>`},
+sch(){return `<div class="card noprint"><div class="form">${field('c_d','Day','')}${field('c_t','Time','','time')}${field('c_s','Subject','')}${field('c_c','Class and room','')}</div>${btn('addc','plus','Add schedule','primary')}</div>
+<div class="card">${C.map((r,i)=>`<div class="row"><span class="chip">${ic('calendar')}</span><div style="flex:1"><b>${esc(r[2])}</b><br><small>${esc([r[0],r[1],r[3]].filter(Boolean).join(' · '))}</small></div>${ib('delc','trash','Delete',i,'danger noprint')}</div>`).join('')||empty('calendar','No schedule yet.')}</div>`},
 
-rep(){return `<div class="card noprint"><div class="form"><label>Mula<input type="date" id="from" value="${from}"></label><label>Hanggang<input type="date" id="to" value="${to}"></label></div><div class="tools">${searchBar()}</div><div class="tools" style="margin-top:10px">${btn('csv','down','Download CSV','primary')}${btn('print','print','Print / PDF')}</div></div>
-<div class="card scroll"><h2>Attendance report</h2><small>${from||'simula'} hanggang ${to||'ngayon'}</small><table><tr><th>Name</th><th>Class</th>${ST.map(s=>`<th>${s[0]}</th>`).join('')}</tr>${shown().map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(cname(x))}</td>${tally(x,from,to).map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</table></div>
-<div class="card noprint"><h2>Backup</h2><p class="mut" style="margin:4px 0 10px">I-save ang kopya ng lahat ng data, o ibalik mula sa backup file.</p><div class="tools">${btn('backup','down','Download backup')}<label class="btn">${ic('up')}Restore<input type="file" id="restore" accept=".json" hidden></label></div></div>`},
+rep(){return `<div class="card noprint"><div class="form"><label>From<input type="date" id="from" value="${from}"></label><label>To<input type="date" id="to" value="${to}"></label></div><div class="tools">${searchBar()}</div><div class="tools" style="margin-top:10px">${btn('csv','down','Download CSV','primary')}${btn('print','print','Print / PDF')}</div></div>
+<div class="card scroll"><h2>Attendance report</h2><small>${from||'Start'} to ${to||'today'}</small><table><tr><th>Name</th><th>Class</th>${ST.map(s=>`<th>${s[0]}</th>`).join('')}</tr>${shown().map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(cname(x))}</td>${tally(x,from,to).map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="card noprint"><h2>Backup</h2><p class="mut" style="margin:4px 0 10px">Save a copy of all your data, or restore it from a backup file.</p><div class="tools">${btn('backup','down','Download backup')}<label class="btn">${ic('up')}Restore<input type="file" id="restore" accept=".json" hidden></label></div></div>`},
 
-ann(){return `<div class="card"><textarea id="msg" placeholder="Isulat ang announcement" aria-label="Announcement"></textarea><div style="margin-top:10px">${btn('post','bell','I-post','primary')}</div></div>
-<div class="card">${N.map((n,i)=>`<div class="row"><span class="chip">${ic('bell')}</span><span style="flex:1;min-width:150px;white-space:pre-wrap">${esc(n)}</span>${ib('share','msg','I-share',i)}${ib('deln','trash','Burahin',i,'danger')}</div>`).join('')||empty('bell','Wala pang announcement.')}</div>`},
+ann(){return `<div class="card"><textarea id="msg" placeholder="Write an announcement" aria-label="Announcement"></textarea><div style="margin-top:10px">${btn('post','bell','Post','primary')}</div></div>
+<div class="card">${N.map((n,i)=>`<div class="row"><span class="chip">${ic('bell')}</span><span style="flex:1;min-width:150px;white-space:pre-wrap">${esc(n)}</span>${ib('share','msg','Share',i)}${ib('deln','trash','Delete',i,'danger')}</div>`).join('')||empty('bell','No announcements yet.')}</div>`},
 
 thm(){const col=(k,l)=>`<label>${l}<input type="color" data-t="${k}" value="${esc(T[k])}"></label>`;
 return `<div class="card"><h2 style="margin-bottom:10px">View</h2>${viewSwitch()}</div>
 <div class="card"><h2 style="margin-bottom:10px">Color themes</h2><div class="swatches">${P.map((p,i)=>`<button class="btn ${T.n==i?'on':''}" data-act="pre" data-id="${i}"><i style="background:linear-gradient(135deg,${p[1]},${p[2]})"></i>${p[0]}</button>`).join('')}</div></div>
 <div class="card"><div class="form">${col('p','Primary')}${col('a','Accent')}${col('bg','Background')}<label>Corner radius<input type="range" data-t="r" min="4" max="30" value="${+T.r}"></label></div>${btn('dark',T.dark?'sun':'moon',T.dark?'Light mode':'Dark mode')}</div>`},
 
-abt(){return `<div class="card" style="text-align:center"><img src="icon-192.png" alt="PNHS logo" style="width:110px;border-radius:50%"><h2>Smart Attendance Management System</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2026 Passi National High School</p></div>`}
+abt(){return `<div class="card" style="text-align:center"><img src="icon-192.png" alt="PNHS logo" class="seal"><h2>Smart Attendance Management System</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2026 Passi National High School</p></div>`}
 };
 const picker=()=>`<select id="pick" class="noprint" aria-label="Student">${S.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
 const viewSwitch=()=>`<div class="seg">${[['auto','auto','Auto'],['web','monitor','Web'],['phone','phone','Phone']].map(([k,i,l])=>`<button class="${pref==k?'on':''}" data-act="layout" data-id="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
@@ -145,7 +148,7 @@ function layout(){
 function theme(){
  const s=document.documentElement.style,h=T.p.slice(1),l=[0,2,4].reduce((a,i,n)=>a+parseInt(h.slice(i,i+2),16)*[.299,.587,.114][n],0);
  const v={'--p':T.p,'--a':T.a,'--bg':T.dark?'#0a1120':T.bg,'--card':T.dark?'#121c31':'#fff','--ink':T.dark?'#eaf1ff':'#0b2545','--mut':T.dark?'#94a6c4':'#5b6b82','--line':T.dark?'#22304c':'#e2eaf3','--on':l>160?'#000':'#fff','--r':+T.r+'px'};
- Object.entries(v).forEach(e=>s.setProperty(...e));s.colorScheme=T.dark?'dark':'light';save('theme2',T);
+ Object.entries(v).forEach(e=>s.setProperty(...e));s.colorScheme=T.dark?'dark':'light';document.documentElement.classList.toggle('dark',!!T.dark);save('theme3',T);
 }
 
 /* ---------- actions ---------- */
@@ -164,20 +167,20 @@ const act={
  open:d=>{sel=+d.id;view='pro'},
  q:d=>{q=+d.id},
  mark:d=>setMark(d.id,d.k),
- all:()=>{shown().forEach(x=>{if(!stat(date,x))setMark(x.id,'Present')});toast('Ang mga wala pang marka ay Present na')},
- clear:()=>{if(!confirm('Burahin ang marka ng mga nakalistang student sa '+date+'?'))return false;shown().forEach(x=>{if(R[date])delete R[date][x.id]});save('records',R)},
- scan:()=>{const v=$('scan').value.trim().toLowerCase();if(!v)return false;const hit=S.filter(x=>String((I[x.id]||{}).lrn||'').toLowerCase()==v||x.n.toLowerCase()==v);if(hit.length!=1){toast(hit.length?'Higit sa isa ang tumugma. Gamitin ang LRN.':'Walang tumugma');return false}setMark(hit[0].id,'Present');draw();toast(hit[0].n+': Present');$('scan').focus();return false},
- add:()=>{const n=$('nm').value.trim();if(!n){toast('Ilagay ang pangalan');return false}S.push({id:Date.now(),n,c:$('cl').value.trim()});save('students',S);toast('Na-add si '+n)},
- bulk:()=>{const rows=$('bulk').value.split('\n').map(l=>l.split(',')).filter(r=>r[0].trim());if(!rows.length){toast('Walang laman ang listahan');return false}const t=Date.now();rows.forEach((r,i)=>S.push({id:t+i,n:r[0].trim(),c:r.slice(1).join(',').trim()}));save('students',S);toast(rows.length+' students ang na-import')},
- edit:d=>{const x=S.find(s=>s.id==d.id),n=prompt('Pangalan',x.n);if(!n?.trim())return false;const c=prompt('Grade at section',x.c||'');x.n=n.trim();if(c!==null)x.c=c.trim();save('students',S)},
- del:d=>{const x=S.find(s=>s.id==d.id);if(!confirm('Burahin si '+x.n+'?'))return false;S=S.filter(s=>s!==x);save('students',S)},
- info:()=>{I[sel]=Object.fromEntries(F.map(f=>[f[0],$('i_'+f[0]).value]));save('info',I);toast('Na-save ang profile')},
- grades:()=>{const el=SUB.map((s,i)=>$('g'+i));if(el.some(e=>e.validity.badInput||e.value!==''&&!(e.value>=0&&e.value<=100))){toast('0 hanggang 100 lang ang grade');return false}(G[sel]=G[sel]||{})[q]=Object.fromEntries(SUB.map((s,i)=>[s,el[i].value===''?null:+el[i].value]));save('grades',G);toast('Na-save ang grades')},
- addc:()=>{const r=['d','t','s','c'].map(k=>$('c_'+k).value.trim());if(!r[0]||!r[2]){toast('Ilagay ang araw at subject');return false}C.push(r);save('sched',C)},
- delc:d=>{if(!confirm('Burahin ang schedule na ito?'))return false;C.splice(+d.id,1);save('sched',C)},
- post:()=>{const m=$('msg').value.trim();if(!m){toast('Walang laman');return false}N.unshift(m);save('news',N);toast('Na-post')},
- deln:d=>{if(!confirm('Burahin ang announcement?'))return false;N.splice(+d.id,1);save('news',N)},
- share:d=>{const text=N[d.id];if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>toast('Na-copy'));return false},
+ all:()=>{shown().forEach(x=>{if(!stat(date,x))setMark(x.id,'Present')});toast('All unmarked students are now Present')},
+ clear:()=>{if(!confirm('Clear attendance for the listed students on '+date+'?'))return false;shown().forEach(x=>{if(R[date])delete R[date][x.id]});save('records',R)},
+ scan:()=>{const v=$('scan').value.trim().toLowerCase();if(!v)return false;const hit=S.filter(x=>String((I[x.id]||{}).lrn||'').toLowerCase()==v||x.n.toLowerCase()==v);if(hit.length!=1){toast(hit.length?'More than one match. Please use the LRN.':'No match found');return false}setMark(hit[0].id,'Present');draw();toast(hit[0].n+': Present');$('scan').focus();return false},
+ add:()=>{const n=$('nm').value.trim();if(!n){toast('Enter a name');return false}S.push({id:Date.now(),n,c:$('cl').value.trim()});save('students',S);toast(n+' added')},
+ bulk:()=>{const rows=$('bulk').value.split('\n').map(l=>l.split(',')).filter(r=>r[0].trim());if(!rows.length){toast('The list is empty');return false}const t=Date.now();rows.forEach((r,i)=>S.push({id:t+i,n:r[0].trim(),c:r.slice(1).join(',').trim()}));save('students',S);toast(rows.length+' students imported')},
+ edit:d=>{const x=S.find(s=>s.id==d.id),n=prompt('Full name',x.n);if(!n?.trim())return false;const c=prompt('Grade and section',x.c||'');x.n=n.trim();if(c!==null)x.c=c.trim();save('students',S)},
+ del:d=>{const x=S.find(s=>s.id==d.id);if(!confirm('Delete '+x.n+'?'))return false;S=S.filter(s=>s!==x);save('students',S)},
+ info:()=>{I[sel]=Object.fromEntries(F.map(f=>[f[0],$('i_'+f[0]).value]));save('info',I);toast('Profile saved')},
+ grades:()=>{const el=SUB.map((s,i)=>$('g'+i));if(el.some(e=>e.validity.badInput||e.value!==''&&!(e.value>=0&&e.value<=100))){toast('Grades must be from 0 to 100');return false}(G[sel]=G[sel]||{})[q]=Object.fromEntries(SUB.map((s,i)=>[s,el[i].value===''?null:+el[i].value]));save('grades',G);toast('Grades saved')},
+ addc:()=>{const r=['d','t','s','c'].map(k=>$('c_'+k).value.trim());if(!r[0]||!r[2]){toast('Enter a day and subject');return false}C.push(r);save('sched',C)},
+ delc:d=>{if(!confirm('Delete this schedule?'))return false;C.splice(+d.id,1);save('sched',C)},
+ post:()=>{const m=$('msg').value.trim();if(!m){toast('Write something first');return false}N.unshift(m);save('news',N);toast('Posted')},
+ deln:d=>{if(!confirm('Delete this announcement?'))return false;N.splice(+d.id,1);save('news',N)},
+ share:d=>{const text=N[d.id];if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>toast('Copied'));return false},
  print:()=>{print();return false},
  csv:()=>{download('attendance-'+day()+'.csv','\ufeff'+[['Name','Class',...ST.map(s=>s[0])],...shown().map(x=>[x.n,cname(x),...tally(x,from,to)])].map(r=>r.map(cell).join(',')).join('\n'),'text/csv');return false},
  backup:()=>{download('pnhs-backup-'+day()+'.json',JSON.stringify({students:S,records:R,info:I,grades:G,sched:C,news:N}),'application/json');return false}
@@ -207,13 +210,13 @@ async function restore(file){
  try{const b=JSON.parse(await file.text());
   const obj=o=>o&&typeof o=='object'&&!Array.isArray(o);
   if(!Array.isArray(b.students)||!b.students.every(x=>x&&Number.isFinite(x.id)&&typeof x.n=='string')||![b.records,b.info,b.grades].every(obj)||!Array.isArray(b.sched)||!b.sched.every(Array.isArray)||!Array.isArray(b.news))throw 0;
-  if(!confirm('Papalitan ang LAHAT ng kasalukuyang data. Ituloy?'))return;
+  if(!confirm('This will replace ALL current data. Continue?'))return;
   S=b.students;R=b.records;I=b.info;G=b.grades;C=b.sched;N=b.news;
-  Object.entries({students:S,records:R,info:I,grades:G,sched:C,news:N}).forEach(e=>save(...e));draw();toast('Na-restore ang backup');
- }catch(e){toast('Hindi valid na backup file')}
+  Object.entries({students:S,records:R,info:I,grades:G,sched:C,news:N}).forEach(e=>save(...e));draw();toast('Backup restored');
+ }catch(e){toast('Invalid backup file')}
 }
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!=wide){wide=innerWidth;layout()}});
 addEventListener('online',draw);addEventListener('offline',draw);addEventListener('cloud-ready',draw);
 theme();layout();draw();
-document.body.insertAdjacentHTML('beforeend','<button class="btn exit">Balik sa web view</button>');
+document.body.insertAdjacentHTML('beforeend','<button class="btn exit">Back to web view</button>');
 document.querySelector('.exit').onclick=()=>{act.layout({id:'web'});draw()};
