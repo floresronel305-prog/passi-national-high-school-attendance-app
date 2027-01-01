@@ -1,5 +1,5 @@
 import config from './firebase-config.js';
-import {merge,same} from './sync.js';
+import {merge,same,byMonth} from './sync.js';
 const KEYS=['students','records','info','grades','sched','news'];
 const box=document.createElement('div');
 box.className='authbg';
@@ -60,13 +60,53 @@ async function start(){
       if(next!==undefined&&!same(next,server))tx.set(ref,{v:JSON.stringify(next)});
       return next;
     });
-    if(result===undefined)return false;
+    return result===undefined?false:keep(k,local,result);
+  }
+  function keep(k,local,result){
     const now=get(k);
     /* keep anything typed while the request was in flight */
     const value=now===local?result:merge(parse(local),parse(now),result);
     put('base_'+k,JSON.stringify(result));
     if(now!==null&&same(parse(now),value))return false;
     put(k,JSON.stringify(value));return true;
+  }
+
+  /* Attendance is saved as app/records_YYYY-MM, because one document cannot exceed 1 MB. */
+  const monthRef=m=>D.doc(db,'app','records_'+m);
+  /* moves the old single document, also if an out-of-date device writes it again */
+  async function moveOld(){
+    const old=D.doc(db,'app','records');
+    await D.runTransaction(db,async tx=>{
+      const snap=await tx.get(old);if(!snap.exists())return;
+      const months=Object.entries(byMonth(parse(snap.data().v)));
+      const have=await Promise.all(months.map(([m])=>tx.get(monthRef(m))));
+      months.forEach(([m,v],i)=>{const cur=have[i].exists()?parse(have[i].data().v):{};
+        /* marks already in the monthly document win */
+        for(const d in cur)v[d]={...v[d],...cur[d]};
+        tx.set(monthRef(m),{v:JSON.stringify({...cur,...v})})});
+      tx.delete(old);
+    });
+  }
+  async function syncRecords(){
+    const local=get('records'),mine=byMonth(parse(local)),base=byMonth(parse(get('base_records')));
+    let docs=await D.getDocsFromServer(D.collection(db,'app'));
+    if(docs.docs.some(d=>d.id==='records')){await moveOld();docs=await D.getDocsFromServer(D.collection(db,'app'))}
+    const server={};docs.forEach(d=>{if(d.id.startsWith('records_'))server[d.id.slice(8)]=parse(d.data().v)});
+    const result={};
+    for(const m of new Set([...Object.keys(server),...Object.keys(mine),...Object.keys(base)])){
+      const b=base[m]||{},l=mine[m]||{};
+      let next=server[m];
+      /* write only months this device changed, or that the server does not have */
+      if(!next||!same(l,b))next=await D.runTransaction(db,async tx=>{
+        const snap=await tx.get(monthRef(m)),cur=snap.exists()?parse(snap.data().v):undefined;
+        const out=merge(b,l,cur||b);
+        if(Object.keys(out).length&&!same(out,cur))tx.set(monthRef(m),{v:JSON.stringify(out)});
+        return out;
+      });
+      Object.assign(result,next);
+    }
+    if(local===null&&!Object.keys(result).length)return false;
+    return keep('records',local,result);
   }
 
   /* Give each student a private copy of only their own data, keyed by their sign-in email or phone. */
@@ -100,7 +140,7 @@ async function start(){
     running=(async()=>{
       let changed=false;
       try{
-        do{again=false;for(const k of KEYS)if(await syncKey(k))changed=true}while(again);
+        do{again=false;for(const k of KEYS)if(await(k==='records'?syncRecords():syncKey(k)))changed=true}while(again);
         /* a failed student copy must not block the teacher from signing in */
         try{await publish()}catch(e){published=null;console.warn(e);toast('Student panels were not updated. '+why(e))}
       }finally{running=null;if(changed)window.syncData();status()}
@@ -179,12 +219,17 @@ async function start(){
     stop&&stop();let shown=false;
     stop=D.onSnapshot(D.doc(db,'portal',key),s=>{
       if(!s.exists()){card(`<h2>Not enrolled yet</h2><p class="mut">Ask your teacher to add <b>${esc(key)}</b> to your student profile.</p><button class="btn wide" id="back">Sign out</button>`);q('#back').onclick=outStudent;return}
-      shown=true;hide();showStudent(JSON.parse(s.data().v),outStudent);
+      const again=shown;shown=true;hide();showStudent(JSON.parse(s.data().v),outStudent);if(again)toast('Your school records were updated.');
     },e=>{if(!shown)problem(e)});
   }
   const enter=()=>{ready=true;hide();status();window.dispatchEvent(new Event('cloud-ready'));
     stop=D.onSnapshot(D.collection(db,'app'),s=>{
-      if(s.docChanges().some(c=>!c.doc.metadata.hasPendingWrites&&KEYS.includes(c.doc.id)&&(get('base_'+c.doc.id)===null||!same(parse(get('base_'+c.doc.id)),parse(c.doc.data().v)))))later()},()=>status())};
+      if(s.docChanges().some(c=>!c.doc.metadata.hasPendingWrites&&isNew(c.doc)))later()},()=>status())};
+  const isNew=d=>{
+    if(d.id.startsWith('records_'))return !same(byMonth(parse(get('base_records')))[d.id.slice(8)]||{},parse(d.data().v));
+    if(d.id==='records')return true;
+    return KEYS.includes(d.id)&&(get('base_'+d.id)===null||!same(parse(get('base_'+d.id)),parse(d.data().v)));
+  };
   window.cloudToken=()=>auth.currentUser?auth.currentUser.getIdToken():null;
 
   async function adminStart(user){

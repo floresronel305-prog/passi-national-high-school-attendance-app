@@ -2,7 +2,7 @@
 /* AI assistant. Online: Claude through your own server (AI_URL). Otherwise: a small built-in helper. */
 (()=>{
 const box=$('ai'),fab=$('fab');let chat=[],busyAI=false,pend={},seq=0,gen=0;
-const CHIPS=['Attendance summary today','Who is absent today?','Who needs follow-up?','Draft an announcement'];
+const CHIPS=['Attendance summary today','Who is absent today?','Who needs follow-up?','Draft an announcement','Attendance by class','Top students'];
 const SCHIPS=['How is my attendance?','Show my grades','What is my schedule?','Any announcements?'];
 const online=()=>!!(window.AI_URL&&window.cloudToken&&navigator.onLine);
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -55,13 +55,17 @@ function local(q){
  const sched=()=>C.length?C.map(r=>'• '+r.filter(Boolean).join(' · ')).join('\n'):'No schedule yet.';
  const news=()=>N.length?N.slice(0,3).map(n=>'• '+n).join('\n'):'No announcements yet.';
  if(window.ME){const x=S[0],y=tally(x);
-  if(/grade|average|marka/.test(s))return{text:'**Your averages**\n'+grades(x)};
+  if(/grade|average/.test(s))return{text:'**Your averages**\n'+grades(x)};
   if(/schedule|class/.test(s))return{text:sched()};
   if(/announce|news/.test(s))return{text:news()};
   if(/attendance|absent|late|present/.test(s))return{text:`Present ${y[0]}, Late ${y[1]}, Absent ${y[2]}, Excused ${y[3]}\nToday: ${stat(t,x)||'not yet marked'}`};
   return{text:'In basic mode I can show your attendance, grades, schedule and announcements.'};
  }
  const found=S.filter(x=>s.includes(x.n.toLowerCase()));
+ if(/^(hi|hello|hey|good (morning|afternoon|evening)|help)\b[\s!.?]*$/.test(s))return{text:'Hello! Try one of these:\n• Attendance summary today\n• Attendance by class\n• Top students\n• Perfect attendance\n• Who needs follow-up?'};
+ if(/by class|per class|each class/.test(s))return{text:'**Present or late today**\n'+classes().map(c=>{const a=S.filter(x=>cname(x)==c);return`• ${c}: ${a.filter(x=>['Present','Late'].includes(stat(t,x))).length} of ${a.length}`}).join('\n')};
+ if(/top|highest|best|honou?r/.test(s)){const r=S.map(x=>{const v=Object.values(G[x.id]||{}).flatMap(Object.values).filter(g=>g!=null);return[x,v.length?v.reduce((a,b)=>a+Number(b),0)/v.length:0]}).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);return{text:r.length?'**Top averages**\n'+r.map(([x,n],i)=>`${i+1}. ${x.n} (${cname(x)}): ${n.toFixed(2)}`).join('\n'):'No grades yet.'}}
+ if(/perfect/.test(s)){const a=S.filter(x=>{const y=tally(x);return y[0]&&!y[1]&&!y[2]&&!y[3]});return{text:'**Perfect attendance**\n'+names(a)}}
  const status=[['Present',/present/],['Late',/late/],['Absent',/absent/],['Excused',/excuse/]].find(v=>v[1].test(s));
  if(/\bmark/.test(s)){
   if(!found.length||!status)return{text:'Write the full name and status, e.g. "Mark '+(S[0]?.n||'Juan Dela Cruz')+' late".'};

@@ -1,4 +1,4 @@
-const C='pnhs12';
+const C='pnhs14';
 /* Firebase libraries are stored at install time so a logged-in admin can open the app with no internet */
 const LIB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.12.0/firebase-'+n+'.js');
 const F=['./','index.html','styles.css','ultra.css','app.js','sound.js','portal.js','pro.css','ai.js','excel.js','sync.js','manifest.json','cloud.js','firebase-config.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','logo-core.png','logo-gear.png'];

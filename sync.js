@@ -2,6 +2,8 @@
 const plain=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':plain(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k]))+'}':String(JSON.stringify(v));
 export const same=(a,b)=>canon(a)===canon(b);
+/* {date:marks} split into {'2027-01':{date:marks}} so each month is its own cloud document */
+export const byMonth=records=>{const out={};for(const [d,v] of Object.entries(records||{}))(out[d.slice(0,7)]=out[d.slice(0,7)]||{})[d]=v;return out};
 export function merge(base,local,server){
  if(local===undefined&&base===undefined)return server;
  if(same(local,base))return server;

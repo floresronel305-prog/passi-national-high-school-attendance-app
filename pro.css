@@ -68,3 +68,16 @@ h1,h2{letter-spacing:-.02em}
 .logo.lg .orbit,.logo.xl .orbit{display:block;inset:-17%;border:0;animation:spin 5s linear infinite}
 .logo.lg .orbit::after,.logo.xl .orbit::after{display:none}
 @media(prefers-reduced-motion:reduce){.logo::before,.logo .orbit{display:none!important}}
+
+/* refined surfaces and controls */
+.card,.stat,.insight{border-radius:18px;border:1px solid var(--line)}
+.btn,input,select,textarea{border-radius:12px}
+.btn{min-height:44px;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.authcard{border-top:5px solid var(--gold)}
+/* logo: glowing splash and shining school name */
+#splash .logo img{animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 22px #ffd54a)}}
+#splash>b{background:linear-gradient(100deg,#fff 35%,#ffd54a 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.2s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){#splash .logo img,#splash>b{animation:none}}
