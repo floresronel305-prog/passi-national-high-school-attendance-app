@@ -46,9 +46,9 @@ window.exportExcel=()=>{
   ['Daily',[['Name','Class',...dates],...list.map(x=>[x.n,cname(x),...dates.map(d=>R[d][x.id]||'')])]],
   ['Grades',[['Name','Class','Q1','Q2','Q3','Q4'],...list.map(x=>[x.n,cname(x),...[1,2,3,4].map(n=>avg(x,n))])]]
  ]));
- toast('Na-download na ang Excel file');
+ toast('Excel file downloaded');
 };
-window.excelTemplate=()=>give('PNHS-students-template.xlsx',workbook([['Students',[['Name','Class','LRN','Sex','Parent / Guardian','Contact number']]]]));
+window.excelTemplate=()=>give('PNHS-students-template.xlsx',workbook([['Students',[['Name','Class','LRN','Sex','Parent / Guardian','Contact number','Sign-in email','Sign-in phone']]]]));
 
 /* ---------- reading ---------- */
 async function unzip(buf){
@@ -82,14 +82,14 @@ function readCsv(s){
   else if(c=='"')q=true;else if(c==sep){rows.at(-1).push(cur);cur=''}else if(c=='\n'){rows.at(-1).push(cur);rows.push([]);cur=''}else if(c!='\r')cur+=c}
  rows.at(-1).push(cur);return rows;
 }
-const COLS={n:/^(full ?name|name|pangalan|student( name)?|learner'?s? name)$/i,c:/^(class|section|grade and section|grade & section|grade\/section)$/i,lrn:/^lrn$/i,sex:/^(sex|gender|kasarian)$/i,guard:/^(parent|guardian|parent ?\/ ?guardian)$/i,phone:/^(contact( number| no\.?)?|phone|mobile)$/i};
+const COLS={n:/^(full ?name|name|pangalan|student( name)?|learner'?s? name)$/i,c:/^(class|section|grade and section|grade & section|grade\/section)$/i,lrn:/^lrn$/i,sex:/^(sex|gender|kasarian)$/i,guard:/^(parent|guardian|parent ?\/ ?guardian)$/i,phone:/^(contact( number| no\.?)?|phone|mobile)$/i,login_email:/^sign.?in email$/i,login_phone:/^sign.?in phone$/i};
 window.importExcel=async file=>{
  if(!file)return;
  try{
   const rows=/\.csv$/i.test(file.name)?readCsv(await file.text()):await readXlsx(file);
   const clean=v=>String(v??'').trim();
   const h=rows.findIndex(r=>Array.from(r,clean).some(v=>COLS.n.test(v)));
-  if(h<0)return toast('Walang column na "Name" o "Pangalan" sa unang sheet.');
+  if(h<0)return toast('No "Name" column found in the first sheet.');
   const at={};Array.from(rows[h],clean).forEach((v,i)=>{for(const k in COLS)if(at[k]===undefined&&COLS[k].test(v))at[k]=i});
   const norm=v=>v.toLowerCase().replace(/\s+/g,' ');
   const seenLrn=new Set(S.map(lrn).filter(Boolean)),seen=new Set(S.map(x=>norm(x.n+'|'+(x.c||''))));
@@ -101,11 +101,11 @@ window.importExcel=async file=>{
    if((v.lrn&&seenLrn.has(v.lrn))||seen.has(key)){skipped++;continue}
    seen.add(key);if(v.lrn)seenLrn.add(v.lrn);add.push(v);
   }
-  if(!add.length)return toast(skipped?'Nasa listahan na ang lahat ng estudyante.':'Walang estudyante sa file.');
-  if(!confirm(`Idagdag ang ${add.length} estudyante?`+(skipped?` (${skipped} ang duplicate at lalaktawan)`:'')))return;
+  if(!add.length)return toast(skipped?'All students are already on the list.':'No students in the file.');
+  if(!confirm(`Add ${add.length} students?`+(skipped?` (${skipped} duplicates will be skipped)`:'')))return;
   const t=Date.now();let info=false;
   add.forEach((v,i)=>{S.push({id:t+i,n:v.n,c:v.c||''});const {n,c,...rest}=v;if(Object.values(rest).some(Boolean)){I[t+i]=rest;info=true}});
-  save('students',S);if(info)save('info',I);draw();toast(add.length+' estudyante ang na-import');
- }catch(e){console.warn(e);toast('Hindi mabasa ang file. Gumamit ng .xlsx o .csv.')}
+  save('students',S);if(info)save('info',I);draw();toast(add.length+' students imported');
+ }catch(e){console.warn(e);toast('Cannot read the file. Use .xlsx or .csv.')}
 };
 })();

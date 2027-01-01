@@ -1,0 +1,28 @@
+WHAT'S NEW: SETUP STEPS (do these after the old SETUP.txt)
+
+FILES
+- Upload all files EXCEPT the ai-server folder. KEEP your own firebase-config.js, logo and icon images.
+
+1. Firestore > Rules: replace with firestore.rules > Publish. (Required for student panels.)
+2. Authentication > Sign-in method, turn on:
+   - Email/Password (also used by Forgot password)
+   - Google
+   - Phone  (real SMS needs the Blaze pay-as-you-go plan; allow the Philippines in SMS region policy)
+   - Facebook (needs an app at developers.facebook.com: copy App ID and App Secret to Firebase,
+     copy Firebase's redirect URL back to Facebook, add a privacy policy page, set the app to Live)
+3. Authentication > Settings > Authorized domains: add your website.
+4. Teachers: create the account, then add Firestore admins/<their User UID> with role = "admin".
+   All teachers have full access to all records.
+5. Students: Teacher panel > Profile > "Student sign-in email" or "Student sign-in phone" > Save profile.
+   Or import with Excel columns "Sign-in email" / "Sign-in phone". The teacher app must sync once.
+6. Panel color comes from the class name:
+   "STE" in the name = yellow and blue; Grade 11/12 = red (SHS); everything else = blue (JHS).
+7. AI: deploy the NEW ai-server/worker.js in Cloudflare (same variables as AI-SETUP.txt).
+   Optional variable AI_MODEL (default claude-sonnet-5-6). Set a spending limit.
+
+PRIVACY (students are minors)
+With Claude connected, names, classes, attendance, grade averages, schedule and announcements (a student's own only,
+when a student asks) and chat messages are sent to Anthropic. Get school approval and parent/guardian consent
+(Data Privacy Act) before using real records, and check Anthropic's usage policy for services used by minors.
+
+SOUND: plays after the user has tapped the screen once, and only while the app is open (no push notifications).

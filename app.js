@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- icons (24x24 stroke) ---------- */
-const IC={spark:'<path d="M12 3l1.9 5.6L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+const IC={mute:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18"/>',spark:'<path d="M12 3l1.9 5.6L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
 check:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.5h6V6H9zM8.5 13.5l2.5 2.5 4.5-5"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.500-5.5s6.500 1.9 6.500 5.500M16 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.800c2.400.6 4 2.400 4 5.200"/>',
 id:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.2"/><path d="M5.8 16.500c.5-2 1.700-3 3.200-3s2.700 1 3.200 3M14.500 9.500h3.500M14.500 13.500h3.500"/>',
@@ -32,7 +32,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg
 const P=[['PNHS','#1c2f80','#f2b705','#f4f6fb'],['Sky Blue','#0284c7','#06b6d4','#f3f8fc'],['Ocean','#1d4ed8','#0891b2','#eef5ff'],['Purple','#7c3aed','#a855f7','#f8f6ff'],['Emerald','#047857','#10b981','#f2faf7'],['Rose','#be185d','#f472b6','#fff5f9'],['Sunset','#c2410c','#f59e0b','#fff8f2'],['Navy','#1e3a8a','#3b82f6','#f4f6fc'],['Slate','#475569','#94a3b8','#f6f7f9'],['Mint','#0f766e','#2dd4bf','#f2fbf9'],['Indigo','#4338ca','#8b5cf6','#f6f5ff'],['Cherry','#b91c1c','#e11d48','#fff5f5'],['Gold','#92700c','#d4a72c','#fdfaf0']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));window.onSave?.(k)}catch(e){toast('Storage is full. Changes were not saved.')}};
-let S=load('students',['A','B','C','D','E'].map((n,i)=>({id:i+1,n:'Sample Student '+n,c:['Grade 11 - STEM','Grade 11 - ABM','Grade 12 - HUMSS','Grade 12 - GAS','Grade 11 - TVL'][i]}))),
+let S=load('students',['A','B','C','D','E'].map((n,i)=>({id:i+1,n:'Sample Student '+n,c:['Grade 7 - Rizal','Grade 10 - STE','Grade 11 - STEM','Grade 12 - HUMSS','Grade 9 - Mabini'][i]}))),
 R=load('records',{}),I=load('info',{}),G=load('grades',{}),C=load('sched',[]),N=load('news',[]);
 const old=load('theme2',null);
 if(old&&old.n>=0)old.n++; // preset list gained one entry at the top
@@ -42,14 +42,14 @@ let pref=load('layout','auto');
 const day=(d=new Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ST=[['Present','ok'],['Late','clock'],['Absent','x'],['Excused','shield']];
 const SUB=['English','Filipino','Mathematics','Science','Araling Panlipunan','MAPEH','TLE','ESP'];
-const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Parent / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser']];
+const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Parent / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser'],['login_email','Student sign-in email','email'],['login_phone','Student sign-in phone','tel']];
 const V={dash:['Dashboard','home'],att:['Attendance','check'],stu:['Students','users'],pro:['Profile','id'],grd:['Grades','chart'],sch:['Schedule','calendar'],rep:['Reports','file'],ann:['Announcements','bell'],thm:['Themes','sliders'],abt:['About','info']};
 let view=new URLSearchParams(location.search).get('v')||sessionStorage.getItem('view'),date=day(),q=1,sel,find='',cls='',month=day().slice(0,7),from='',to='';
 if(!V[view])view='dash';
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let tm;function toast(m){$('toast').textContent=m;$('toast').className='show';clearTimeout(tm);tm=setTimeout(()=>$('toast').className='',2600)}
+let tm;function toast(m){window.Sound?.play(/not|invalid|enter|no |full|more than|must|empty|first|same/i.test(m)?'error':'notify');$('toast').textContent=m;$('toast').className='show';clearTimeout(tm);tm=setTimeout(()=>$('toast').className='',2600)}
 const cname=x=>x.c||'No class';
 const classes=()=>[...new Set(S.map(cname))].sort();
 const stat=(d,x)=>(R[d]||{})[x.id];
@@ -131,7 +131,7 @@ return `<div class="card"><h2 style="margin-bottom:10px">View</h2>${viewSwitch()
 <div class="card"><h2 style="margin-bottom:10px">Color themes</h2><div class="swatches">${P.map((p,i)=>`<button class="btn ${T.n==i?'on':''}" data-act="pre" data-id="${i}"><i style="background:linear-gradient(135deg,${p[1]},${p[2]})"></i>${p[0]}</button>`).join('')}</div></div>
 <div class="card"><div class="form">${col('p','Primary')}${col('a','Accent')}${col('bg','Background')}<label>Corner radius<input type="range" data-t="r" min="4" max="30" value="${+T.r}"></label></div>${btn('dark',T.dark?'sun':'moon',T.dark?'Light mode':'Dark mode')}</div>`},
 
-abt(){return `<div class="card" style="text-align:center">${logo('xl')}<h2>Smart Attendance Management System</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2026 Passi National High School</p></div>`}
+abt(){return `<div class="card" style="text-align:center">${logo('xl')}<h2>Passi National High School App</h2><p>Developed by Ronel Sigaya Flores, BSIT Student, PHINMA UI.</p><p class="mut">© 2027 Passi National High School</p></div>`}
 };
 const picker=()=>`<select id="pick" class="noprint" aria-label="Student">${S.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
 const viewSwitch=()=>`<div class="seg">${[['auto','auto','Auto'],['web','monitor','Web'],['phone','phone','Phone']].map(([k,i,l])=>`<button class="${pref==k?'on':''}" data-act="layout" data-id="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
@@ -142,11 +142,12 @@ const aiNav=()=>`<button class="nav ai-nav" data-act="ai">${ic('spark')}<span>AI
 const logout=()=>window.cloudLogout?`<button class="nav" data-act="logout">${ic('out')}<span>Log out</span></button>`:'';
 let last;
 function draw(){
+ if(window.ME)return renderStudent();
  if(!S.some(x=>x.id==sel))sel=S[0]?.id;
  sessionStorage.setItem('view',view);
- $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>Smart Attendance</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
+ $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>School Portal</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
  document.documentElement.style.setProperty('--t',-performance.now()/1000+'s');
- $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${window.syncLabel||(navigator.onLine?'Online':'Offline · naka-save sa device')}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
+ $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${window.syncLabel||(navigator.onLine?'Online':'Offline · saved on this device')}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="sound" aria-label="Notification sound" title="Notification sound">${ic(window.Sound?.muted?'mute':'bell')}</button><button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
  const tabs=['dash','att','stu'];
  const tb=tabs.map(k=>`<button class="${view==k?'on':''}" data-act="go" data-v="${k}">${ic(V[k][1])}${k=='dash'?'Home':V[k][0]}</button>`);
  tb.splice(2,0,`<button class="aitab" data-act="ai" aria-label="AI Assistant"><span>${ic('spark')}</span>AI</button>`);
@@ -166,7 +167,7 @@ function installHelp(){
  :ios?['Tap the <b>Share</b> button in your browser','Scroll down and choose <b>Add to Home Screen</b>','Tap <b>Add</b>']
  :/android/i.test(ua)?['Open the browser menu <b>&#8942;</b>','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm with <b>Install</b>']
  :['In Chrome or Edge, click the <b>install icon</b> at the right of the address bar','Or open the menu and look for <b>Install this app</b>','Already installed? Open it from your apps list'];
- $('sheet').innerHTML=`<div class="guide">${logo('lg')}<h2>Install PNHS Attendance</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn primary" data-act="close">Got it</button></div>`;$('sheet').hidden=false}
+ $('sheet').innerHTML=`<div class="guide">${logo('lg')}<h2>Install the PNHS app</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn primary" data-act="close">Got it</button></div>`;$('sheet').hidden=false}
 async function install(){
  if(!ask)return installHelp();
  const p=ask;ask=window.__bip=null;try{await p.prompt();await p.userChoice}catch(e){installHelp()}draw()}
@@ -193,6 +194,7 @@ const act={
  more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
  logout:()=>{window.cloudLogout();return false},
  layout:d=>{pref=d.id;save('layout',pref);layout()},
+ sound:()=>{Sound.toggle()},
  dark:()=>{T.dark=!T.dark;theme()},
  pre:d=>{const p=P[d.id];Object.assign(T,{n:+d.id,p:p[1],a:p[2],bg:p[3]});theme()},
  install:()=>{install();return false},
@@ -259,7 +261,7 @@ document.querySelector('.exit').onclick=()=>{act.layout({id:'web'});draw()};
 
 let today=day(),pending=false;
 const busy=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&$('main').contains(document.activeElement);
-window.syncData=()=>{S=load('students',S);R=load('records',{});I=load('info',{});G=load('grades',{});C=load('sched',[]);N=load('news',[]);if(busy())pending=true;else draw()};
+window.syncData=()=>{if(window.ME)return;const had=N;S=load('students',S);R=load('records',{});I=load('info',{});G=load('grades',{});C=load('sched',[]);N=load('news',[]);if(N.some(n=>!had.includes(n)))toast('New announcement');if(busy())pending=true;else draw()};
 $('main').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){pending=false;draw()}},200));
 const rollover=()=>{const t=day();if(t==today)return;if(date==today)date=t;if(month==today.slice(0,7))month=t.slice(0,7);today=t;draw()};
 addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});setInterval(rollover,30000);

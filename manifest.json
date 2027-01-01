@@ -1,6 +1,6 @@
 {
- "name": "PNHS Smart Attendance",
- "short_name": "PNHS Attendance",
+ "name": "Passi National High School",
+ "short_name": "PNHS",
  "start_url": "./",
  "display": "standalone",
  "background_color": "#0a1440",
@@ -27,7 +27,7 @@
  ],
  "id": "./",
  "scope": "./",
- "description": "Smart Attendance for Passi National High School",
+ "description": "School app of Passi National High School",
  "lang": "en",
  "categories": [
   "education",
