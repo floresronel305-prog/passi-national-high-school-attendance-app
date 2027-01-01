@@ -52,3 +52,19 @@ h1,h2{letter-spacing:-.02em}
 @media(max-width:700px){.pnav{justify-content:space-between}.pnav button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:10px;min-width:0}.phead .btn span{display:none}.student .stats{grid-template-columns:repeat(2,1fr)}}
 .student #fab{display:flex;position:fixed;right:16px;bottom:16px}
 @media(prefers-reduced-motion:reduce){.logo .halo{display:none}}
+
+/* sign-in polish */
+.authcard label{text-align:left}
+.pwbox{position:relative;display:block}.pwbox input{padding-right:64px}.pwbox .link{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:12.5px}
+.social .fb{background:#1664d9;border-color:#1664d9;color:#fff}
+.panels{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:12px;font-weight:700}
+.panels li{display:flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid rgba(255,255,255,.22);border-radius:20px}
+.panels li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+.panels li.ste::before{background:linear-gradient(90deg,#facc15 50%,#3b82f6 50%)}
+
+/* logo: pulsing gold rings and an orbiting light on the large logos */
+.logo.lg::before,.logo.xl::before,#splash .logo::before{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--gold);animation:ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes ring{from{scale:1;opacity:.8}to{scale:1.4;opacity:0}}
+.logo.lg .orbit,.logo.xl .orbit{display:block;inset:-17%;border:0;animation:spin 5s linear infinite}
+.logo.lg .orbit::after,.logo.xl .orbit::after{display:none}
+@media(prefers-reduced-motion:reduce){.logo::before,.logo .orbit{display:none!important}}

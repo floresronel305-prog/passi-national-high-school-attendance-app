@@ -10,7 +10,7 @@ box.addEventListener('click',e=>{if(e.target.closest('#inst'))installFromLogin()
 function installFromLogin(){
   install().then(()=>{const g=document.getElementById('sheet');if(!g.hidden){g.style.zIndex=130;document.body.append(g);g.onclick=ev=>{if(ev.target===g||ev.target.closest('[data-act=close]'))g.hidden=true}}});
 }
-const card=h=>{show();box.innerHTML=`<div class="authwrap"><div class="authside">${logo('lg')}<h1>Passi National High School</h1><p>Attendance, grades, schedules and announcements in one app.</p></div><div class="authcard">${h}${installed()?'':'<button class="btn wide" id="inst">'+ic('down')+'Install app</button>'}</div></div>`};
+const card=h=>{show();box.innerHTML=`<div class="authwrap"><div class="authside">${logo('lg')}<h1>Passi National High School App</h1><p>Attendance, grades, schedules and announcements in one app.</p><ul class="panels"><li style="--k:#fff">Teacher / Admin</li><li style="--k:#3b82f6">Junior High</li><li style="--k:#ef4444">Senior High</li><li class="ste">STE</li></ul></div><div class="authcard">${h}${installed()?'':'<button class="btn wide" id="inst">'+ic('down')+'Install app</button>'}</div></div>`};
 const q=s=>box.querySelector(s);
 
 function demo(){
@@ -21,6 +21,17 @@ function demo(){
     [['admin','Teacher / Admin'],['jhs','Student: Junior High'],['shs','Student: Senior High'],['ste','Student: STE']].map(([k,l])=>`<button class="btn wide role ${k}" data-role="${k}">${l}</button>`).join(''));
   box.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{run(b.dataset.role);if(b.dataset.role==='admin'){window.cloudLogout=()=>{sessionStorage.removeItem('demo');location.reload()};draw()}});
 }
+
+/* Says what really went wrong, so setup problems can be fixed instead of guessed. */
+const why=e=>{const c=String((e&&e.code)||'').replace(/^(firestore|auth)\//,'');
+  if(!navigator.onLine)return 'This device is offline. Connect to the internet, then try again.';
+  if(c==='permission-denied')return 'The database refused access. In Firebase, open Firestore Database > Rules, paste firestore.rules and tap Publish. Teachers also need a document in "admins" named with their User UID.';
+  if(c==='not-found')return 'The database was not found. In Firebase, open Build > Firestore Database and create it.';
+  if(c==='unavailable'||/client is offline/i.test((e&&e.message)||''))return 'The database did not answer. Check that Firestore Database is created in Firebase. A weak signal, ad blocker or school Wi-Fi filter can also block it.';
+  if(c==='resource-exhausted')return 'The Firebase usage limit was reached. Try again later or check your plan.';
+  if(c==='invalid-argument')return 'The server rejected the data. One record may have grown past the 1 MB limit.';
+  return 'Something went wrong while connecting.';};
+const code=e=>String((e&&(e.code||e.message))||'unknown').slice(0,120);
 
 /* 09xx xxx xxxx becomes +639xxxxxxxxx */
 export const phoneKey=v=>{let s=String(v||'').replace(/[^\d+]/g,'');if(/^09\d{9}$/.test(s))s='+63'+s.slice(1);else if(/^639\d{9}$/.test(s))s='+'+s;return /^\+\d{10,15}$/.test(s)?s:''};
@@ -90,28 +101,36 @@ async function start(){
       let changed=false;
       try{
         do{again=false;for(const k of KEYS)if(await syncKey(k))changed=true}while(again);
-        await publish();
+        /* a failed student copy must not block the teacher from signing in */
+        try{await publish()}catch(e){published=null;console.warn(e);toast('Student panels were not updated. '+why(e))}
       }finally{running=null;if(changed)window.syncData();status()}
     })();
     return running;
   }
-  const denied=e=>e&&e.code==='permission-denied';
-  const later=()=>{if(!ready||!navigator.onLine)return status();sync().catch(e=>{if(denied(e))toast('This account has no access on the server.');status()})};
+  const later=()=>{if(!ready||!navigator.onLine)return status();sync().catch(e=>{console.warn(e);if(navigator.onLine)toast(why(e));status()})};
 
   /* ---------- sign-in screens ---------- */
-  const MSG={'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'Enter a valid email address.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/popup-closed-by-user':'Sign-in was cancelled.','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again.','auth/account-exists-with-different-credential':'This email already uses another sign-in method. Use that one.','auth/operation-not-allowed':'This sign-in method is not turned on yet in Firebase.','auth/invalid-phone-number':'Enter a valid mobile number, e.g. 0917 123 4567.','auth/invalid-verification-code':'Wrong code. Please try again.','auth/too-many-requests':'Too many attempts. Please wait and try again.','auth/network-request-failed':'No internet connection.'};
+  const MSG={'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'Enter a valid email address.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/popup-closed-by-user':'Sign-in was cancelled.','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again.','auth/account-exists-with-different-credential':'This email already uses another sign-in method. Use that one.','auth/operation-not-allowed':'This sign-in method is not turned on yet in Firebase.','auth/invalid-phone-number':'Enter a valid mobile number, e.g. 0917 123 4567.','auth/invalid-verification-code':'Wrong code. Please try again.','auth/too-many-requests':'Too many attempts. Please wait and try again.','auth/network-request-failed':'No internet connection.',
+    'auth/unauthorized-domain':'This website is not allowed yet. In Firebase, open Authentication > Settings > Authorized domains and add '+location.hostname+'.'};
   const say=(m,good)=>{const e=q('#msg');if(e){e.textContent=m;e.className=good?'good':'bad'}Sound.play(good?'ok':'error')};
-  const fail=e=>say(MSG[e.code]||'Sign-in failed. Please try again.');
+  const fail=e=>say(MSG[e.code]||'Sign-in failed. Please try again. ('+code(e)+')');
+  /* keeps the account signed in, so "Try again" works without typing the password */
+  function problem(e){console.warn(e);
+    card(`<h2>Cannot connect</h2><p class="mut">${esc(why(e))}</p><p class="mut"><small>Error: ${esc(code(e))}</small></p><button class="btn primary wide" id="retry">Try again</button><button class="link" id="back">Sign out</button>`);
+    q('#retry').onclick=()=>location.reload();
+    q('#back').onclick=async()=>{await A.signOut(auth);location.reload()};
+  }
   const back='<button class="link" id="back">Back to sign in</button>';
 
   function login(msg){
     card(`<h2>Sign in</h2><p class="mut">For teachers, administrators and students</p>
-     <form id="f"><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required><button class="btn primary wide">Sign in</button></form>
+     <form id="f"><label>Email<input id="em" type="email" placeholder="name@example.com" autocomplete="username" required></label><label>Password<span class="pwbox"><input id="pw" type="password" placeholder="Your password" autocomplete="current-password" required><button type="button" class="link" id="eye" aria-pressed="false">Show</button></span></label><button class="btn primary wide">Sign in</button></form>
      <div class="links"><button class="link" id="forgot">Forgot password?</button><button class="link" id="create">Create student account</button></div>
      <div class="or"><span>or continue with</span></div>
-     <div class="social"><button class="btn" id="g">Google (Gmail)</button><button class="btn" id="fb">Facebook</button><button class="btn" id="ph">Phone number</button></div>
+     <div class="social"><button class="btn" id="g">Continue with Google (Gmail)</button><button class="btn fb" id="fb">Continue with Facebook</button><button class="btn" id="ph">Continue with phone number</button></div>
      <p id="msg" role="alert" class="bad"></p>`);
     q('#msg').textContent=msg||(navigator.onLine?'':'You need internet the first time you sign in.');
+    q('#eye').onclick=()=>{const p=q('#pw'),on=p.type==='password';p.type=on?'text':'password';q('#eye').textContent=on?'Hide':'Show';q('#eye').setAttribute('aria-pressed',on)};
     q('#f').onsubmit=e=>{e.preventDefault();A.signInWithEmailAndPassword(auth,q('#em').value,q('#pw').value).catch(fail)};
     q('#g').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider).catch(fail);
     q('#fb').onclick=()=>{const p=new A.FacebookAuthProvider;p.addScope('email');A.signInWithPopup(auth,p).catch(fail)};
@@ -161,7 +180,7 @@ async function start(){
     stop=D.onSnapshot(D.doc(db,'portal',key),s=>{
       if(!s.exists()){card(`<h2>Not enrolled yet</h2><p class="mut">Ask your teacher to add <b>${esc(key)}</b> to your student profile.</p><button class="btn wide" id="back">Sign out</button>`);q('#back').onclick=outStudent;return}
       shown=true;hide();showStudent(JSON.parse(s.data().v),outStudent);
-    },()=>{if(!shown)login('Cannot load your record. Check your internet and try again.')});
+    },e=>{if(!shown)problem(e)});
   }
   const enter=()=>{ready=true;hide();status();window.dispatchEvent(new Event('cloud-ready'));
     stop=D.onSnapshot(D.collection(db,'app'),s=>{
@@ -192,7 +211,7 @@ async function start(){
       if(get('cloudUid')===user.uid)return await adminStart(user);
       const admin=await D.getDoc(D.doc(db,'admins',user.uid));
       if(admin.exists())await adminStart(user);else student(user);
-    }catch(e){await A.signOut(auth);login(denied(e)?'This account has no access.':'Cannot reach the server. Try again when you have internet.')}
+    }catch(e){problem(e)}
   });
 }
-start().catch(()=>card('<p>Cannot connect to Firebase. Check your internet, then refresh.</p>'));
+start().catch(e=>{console.warn(e);card(`<h2>Cannot connect</h2><p class="mut">Firebase did not load. Check your internet, then try again.</p><p class="mut"><small>Error: ${esc(code(e))}</small></p><button class="btn primary wide" id="retry">Try again</button>`);q('#retry').onclick=()=>location.reload()});

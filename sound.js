@@ -3,7 +3,8 @@
    Browsers only allow sound after the user has tapped or typed at least once. */
 (()=>{
 let ac,muted=false;try{muted=localStorage.getItem('muted')==='1'}catch(e){}
-const TUNES={notify:[[880,0],[1174.7,.12],[1568,.24]],ok:[[659.3,0],[987.8,.09]],error:[[330,0],[247,.13]]};
+/* [pitch, start time]. Each note gets a soft overtone so it rings like a small bell. */
+const TUNES={notify:[[1046.5,0],[1318.5,.11],[1568,.22],[2093,.36]],ok:[[783.99,0],[1174.7,.1]],error:[[392,0],[293.7,.15]]};
 const unlock=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C;if(ac.state==='suspended')ac.resume()};
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
 window.Sound={
@@ -12,9 +13,12 @@ window.Sound={
  play(name='notify'){
   if(muted||!ac||ac.state!=='running')return;
   for(const [f,at] of TUNES[name]){
-   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
-   o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.5);
-   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.52);
+   const t=ac.currentTime+at;
+   for(const [times,vol,len] of [[1,.14,.9],[2.01,.04,.4]]){
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=f*times;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02);
+   }
   }
  }
 };

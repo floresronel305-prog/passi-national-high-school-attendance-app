@@ -1,14 +1,14 @@
 EXCEL
-- Students > Import from Excel: .xlsx o .csv. Binabasa ang UNANG sheet. Kailangan ng column na "Name" o "Pangalan".
-  Puwede ring may Class, LRN, Sex, Parent / Guardian, Contact number. Nilalaktawan ang duplicate.
-  Gamitin ang "Excel template" para sa tamang format. I-format ang LRN column bilang Text.
-- Reports > Download Excel: sheets na Summary, Daily at Grades. Sinusunod ang From/To, class at search filter.
-- Hindi ito live na koneksyon: kapag may nagbago sa app, mag-download ulit.
+- Students > Import from Excel: .xlsx or .csv. Only the FIRST sheet is read. A "Name" or "Pangalan" column is required.
+  Class, LRN, Sex, Parent / Guardian and Contact number are optional. Duplicates are skipped.
+  Use "Excel template" for the right format. Format the LRN column as Text.
+- Reports > Download Excel: Summary, Daily and Grades sheets. Follows the From/To, class and search filters.
+- This is not a live connection: download again after changes in the app.
 
 OFFLINE ATTENDANCE
-- Unang beses: may internet, buksan ang website at mag-log in. Buksan ulit nang isang beses para ma-save ang app sa device.
-- Pagkatapos, puwede nang mag-attendance kahit walang internet. Naka-save sa device at awtomatikong ise-sync
-  kapag may internet na at bukas ang app.
-- Makikita sa taas kung "Offline · naka-save sa device", "hindi pa na-sync" o "naka-sync".
-- Huwag burahin ang browser data habang may hindi pa na-sync.
-- Kung dalawang device ang nagbago ng IISANG marka, ang huling nag-sync ang masusunod.
+- First time: with internet, open the website and sign in. Open it once more so the app is saved on the device.
+- After that, attendance works without internet. It is saved on the device and syncs automatically
+  when there is internet and the app is open.
+- The top bar shows "Offline · saved on this device", "Online · not yet synced" or "Online · synced".
+- Do not clear browser data while changes are not yet synced.
+- If two devices change the SAME mark, the last one to sync wins.

@@ -17,7 +17,7 @@ window.showStudent=(data,logout)=>{
  h.classList.remove('dark');h.classList.add('student');h.dataset.track=trackOf(data.class);
  Object.entries({'--p':t.p,'--a':t.a,'--bg':'#f5f7fb','--card':'#fff','--ink':'#0f1e3d','--mut':'#5b6b82','--line':'#e2e8f2','--on':'#fff'}).forEach(e=>s.setProperty(...e));
  render();
- if(fresh){Sound.play('notify');toast('New announcement')}
+ if(fresh)toast('New announcement'); /* toast plays the chime */
 };
 
 function render(){

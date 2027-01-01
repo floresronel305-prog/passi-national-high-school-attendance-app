@@ -145,7 +145,7 @@ function draw(){
  if(window.ME)return renderStudent();
  if(!S.some(x=>x.id==sel))sel=S[0]?.id;
  sessionStorage.setItem('view',view);
- $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>School Portal</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
+ $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>School App</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
  document.documentElement.style.setProperty('--t',-performance.now()/1000+'s');
  $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${window.syncLabel||(navigator.onLine?'Online':'Offline · saved on this device')}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="sound" aria-label="Notification sound" title="Notification sound">${ic(window.Sound?.muted?'mute':'bell')}</button><button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
  const tabs=['dash','att','stu'];
@@ -167,7 +167,7 @@ function installHelp(){
  :ios?['Tap the <b>Share</b> button in your browser','Scroll down and choose <b>Add to Home Screen</b>','Tap <b>Add</b>']
  :/android/i.test(ua)?['Open the browser menu <b>&#8942;</b>','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm with <b>Install</b>']
  :['In Chrome or Edge, click the <b>install icon</b> at the right of the address bar','Or open the menu and look for <b>Install this app</b>','Already installed? Open it from your apps list'];
- $('sheet').innerHTML=`<div class="guide">${logo('lg')}<h2>Install the PNHS app</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn primary" data-act="close">Got it</button></div>`;$('sheet').hidden=false}
+ $('sheet').innerHTML=`<div class="guide">${logo('lg')}<h2>Install the Passi National High School App</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn primary" data-act="close">Got it</button></div>`;$('sheet').hidden=false}
 async function install(){
  if(!ask)return installHelp();
  const p=ask;ask=window.__bip=null;try{await p.prompt();await p.userChoice}catch(e){installHelp()}draw()}

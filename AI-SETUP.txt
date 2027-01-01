@@ -1,17 +1,19 @@
-PAANO I-CONNECT SI CLAUDE SA AI ASSISTANT
-(Gumagana lang kapag naka-setup na ang Firebase at naka-log in ang admin. Sundin muna ang SETUP.txt.)
+HOW TO CONNECT CLAUDE TO THE AI ASSISTANT
+(Works only after Firebase is set up and an account is signed in. Follow SETUP.txt first.)
 
-1. Gumawa ng API key sa https://console.anthropic.com  (may bayad kada gamit; maglagay ng spending limit).
-2. Sa https://dash.cloudflare.com > Workers & Pages > Create > Worker > Deploy.
-3. Edit code: burahin ang laman, i-paste ang buong ai-server/worker.js, tapos Deploy.
+1. Create an API key at https://console.anthropic.com (paid per use; set a spending limit).
+2. Go to https://dash.cloudflare.com > Workers & Pages > Create > Worker > Deploy.
+3. Edit code: delete everything, paste all of ai-server/worker.js, then Deploy.
 4. Worker > Settings > Variables and Secrets:
-     ANTHROPIC_API_KEY   (piliin ang "Secret")
-     FIREBASE_PROJECT_ID  = projectId sa firebase-config.js
-     ALLOWED_ORIGIN       = address ng site mo, hal. https://pnhs.web.app  (walang "/" sa dulo)
-5. Kopyahin ang URL ng Worker at ilagay sa firebase-config.js: aiUrl: "https://....workers.dev"
-6. I-upload ulit ang files. Huwag ilagay kahit saan sa website ang API key.
+     ANTHROPIC_API_KEY    (choose "Secret")
+     FIREBASE_PROJECT_ID  = projectId in firebase-config.js
+     ALLOWED_ORIGIN       = your site address, e.g. https://pnhs.web.app  (no "/" at the end)
+     AI_MODEL             (optional, default claude-sonnet-5-6)
+5. Copy the Worker URL into firebase-config.js: aiUrl: "https://....workers.dev"
+   While aiUrl is blank, the assistant stays in basic mode.
+6. Upload the files again. Never put the API key anywhere on the website.
 
 PRIVACY
-Kapag naka-connect si Claude, ipinapadala sa Anthropic ang pangalan ng estudyante, klase, bilang ng attendance,
-average ng grades, schedule at announcements. Hindi ipinapadala ang LRN, address, phone, email, birthday o guardian.
-Humingi muna ng pahintulot sa school (Data Privacy Act) bago gamitin sa totoong records.
+With Claude connected, student names, classes, attendance, grade averages, schedules, announcements
+and chat messages are sent to Anthropic. LRN, address, phone, email, birthday and guardian are not sent.
+Get school approval and parent/guardian consent (Data Privacy Act) before using real records.
