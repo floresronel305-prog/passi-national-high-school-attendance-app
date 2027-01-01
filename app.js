@@ -31,7 +31,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg
 /* ---------- data ---------- */
 const P=[['PNHS','#1c2f80','#f2b705','#f4f6fb'],['Sky Blue','#0284c7','#06b6d4','#f3f8fc'],['Ocean','#1d4ed8','#0891b2','#eef5ff'],['Purple','#7c3aed','#a855f7','#f8f6ff'],['Emerald','#047857','#10b981','#f2faf7'],['Rose','#be185d','#f472b6','#fff5f9'],['Sunset','#c2410c','#f59e0b','#fff8f2'],['Navy','#1e3a8a','#3b82f6','#f4f6fc'],['Slate','#475569','#94a3b8','#f6f7f9'],['Mint','#0f766e','#2dd4bf','#f2fbf9'],['Indigo','#4338ca','#8b5cf6','#f6f5ff'],['Cherry','#b91c1c','#e11d48','#fff5f5'],['Gold','#92700c','#d4a72c','#fdfaf0']];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage is full. Changes were not saved.')}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));window.onSave?.(k)}catch(e){toast('Storage is full. Changes were not saved.')}};
 let S=load('students',['A','B','C','D','E'].map((n,i)=>({id:i+1,n:'Sample Student '+n,c:['Grade 11 - STEM','Grade 11 - ABM','Grade 12 - HUMSS','Grade 12 - GAS','Grade 11 - TVL'][i]}))),
 R=load('records',{}),I=load('info',{}),G=load('grades',{}),C=load('sched',[]),N=load('news',[]);
 const old=load('theme2',null);
@@ -98,7 +98,8 @@ return `<div class="card"><div class="head"><h2>Quick check-in</h2><small>Type o
 
 stu(){const list=shown();
 return `<div class="card"><h2 style="margin-bottom:10px">Add a student</h2><div class="tools"><input class="grow" id="nm" placeholder="Full name" aria-label="Student name"><input class="grow" id="cl" placeholder="Grade and section" aria-label="Grade and section">${btn('add','plus','Add','primary')}</div>
-<details style="margin-top:12px"><summary>Add many at once</summary><textarea id="bulk" placeholder="One student per line:&#10;Juan Dela Cruz, Grade 11 - STEM" style="margin:8px 0" aria-label="Bulk list"></textarea>${btn('bulk','up','Import list')}</details></div>
+<details style="margin-top:12px"><summary>Add many at once</summary><textarea id="bulk" placeholder="One student per line:&#10;Juan Dela Cruz, Grade 11 - STEM" style="margin:8px 0" aria-label="Bulk list"></textarea>${btn('bulk','up','Import list')}</details>
+<div class="tools" style="margin-top:12px"><label class="btn">${ic('up')}Import from Excel<input type="file" id="xlsx" accept=".xlsx,.csv" hidden></label>${btn('template','down','Excel template')}</div></div>
 <div class="card"><div class="tools">${searchBar()}</div>${list.map(x=>`<div class="row">${person(x)}${ib('open','id','Profile',x.id)}${ib('edit','edit','Edit',x.id)}${ib('del','trash','Delete',x.id,'danger')}</div>`).join('')||empty('users','No students found.')}</div>`},
 
 pro(){const x=S.find(s=>s.id==sel);if(!x)return `<div class="card">${empty('users','Add a student first.')}</div>`;
@@ -118,7 +119,7 @@ return `${picker()}<div class="card"><div class="head"><div><h2>${esc(x.n)}, Qua
 sch(){return `<div class="card noprint"><div class="form">${field('c_d','Day','')}${field('c_t','Time','','time')}${field('c_s','Subject','')}${field('c_c','Class and room','')}</div>${btn('addc','plus','Add schedule','primary')}</div>
 <div class="card">${C.map((r,i)=>`<div class="row"><span class="chip">${ic('calendar')}</span><div style="flex:1"><b>${esc(r[2])}</b><br><small>${esc([r[0],r[1],r[3]].filter(Boolean).join(' · '))}</small></div>${ib('delc','trash','Delete',i,'danger noprint')}</div>`).join('')||empty('calendar','No schedule yet.')}</div>`},
 
-rep(){return `<div class="card noprint"><div class="form"><label>From<input type="date" id="from" value="${from}"></label><label>To<input type="date" id="to" value="${to}"></label></div><div class="tools">${searchBar()}</div><div class="tools" style="margin-top:10px">${btn('csv','down','Download CSV','primary')}${btn('print','print','Print / PDF')}</div></div>
+rep(){return `<div class="card noprint"><div class="form"><label>From<input type="date" id="from" value="${from}"></label><label>To<input type="date" id="to" value="${to}"></label></div><div class="tools">${searchBar()}</div><div class="tools" style="margin-top:10px">${btn('xlsx','down','Download Excel','primary')}${btn('csv','down','Download CSV')}${btn('print','print','Print / PDF')}</div></div>
 <div class="card scroll"><h2>Attendance report</h2><small>${from||'Start'} to ${to||'today'}</small><table><tr><th>Name</th><th>Class</th>${ST.map(s=>`<th>${s[0]}</th>`).join('')}</tr>${shown().map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(cname(x))}</td>${tally(x,from,to).map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</table></div>
 <div class="card noprint"><h2>Backup</h2><p class="mut" style="margin:4px 0 10px">Save a copy of all your data, or restore it from a backup file.</p><div class="tools">${btn('backup','down','Download backup')}<label class="btn">${ic('up')}Restore<input type="file" id="restore" accept=".json" hidden></label></div></div>`},
 
@@ -145,7 +146,7 @@ function draw(){
  sessionStorage.setItem('view',view);
  $('side').innerHTML=`<div class="brand">${logo()}<div><b>Passi National High School</b><small>Smart Attendance</small></div></div>${Object.keys(V).map(nav).join('')}${aiNav()}${logout()}`;
  document.documentElement.style.setProperty('--t',-performance.now()/1000+'s');
- $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${navigator.onLine?'Online':'Offline'}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
+ $('top').innerHTML=`${logo('sm')}<div class="t"><h1>${V[view][0]}</h1><small>Passi National High School · <span id="net">${window.syncLabel||(navigator.onLine?'Online':'Offline · naka-save sa device')}</span></small></div>${viewSwitch()}<button class="btn icon" data-act="dark" aria-label="Dark mode">${ic(T.dark?'sun':'moon')}</button>${installed()?'':`<button class="btn primary install ${ask?'ready':''}" data-act="install">${ic('down')}<span>Install app</span></button>`}`;
  const tabs=['dash','att','stu'];
  const tb=tabs.map(k=>`<button class="${view==k?'on':''}" data-act="go" data-v="${k}">${ic(V[k][1])}${k=='dash'?'Home':V[k][0]}</button>`);
  tb.splice(2,0,`<button class="aitab" data-act="ai" aria-label="AI Assistant"><span>${ic('spark')}</span>AI</button>`);
@@ -214,6 +215,8 @@ const act={
  deln:d=>{if(!confirm('Delete this announcement?'))return false;N.splice(+d.id,1);save('news',N)},
  share:d=>{const text=N[d.id];if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>toast('Copied'));return false},
  print:()=>{print();return false},
+ xlsx:()=>{exportExcel();return false},
+ template:()=>{excelTemplate();return false},
  csv:()=>{download('attendance-'+day()+'.csv','\ufeff'+[['Name','Class',...ST.map(s=>s[0])],...shown().map(x=>[x.n,cname(x),...tally(x,from,to)])].map(r=>r.map(cell).join(',')).join('\n'),'text/csv');return false},
  backup:()=>{download('pnhs-backup-'+day()+'.json',JSON.stringify({students:S,records:R,info:I,grades:G,sched:C,news:N}),'application/json');return false}
 };
@@ -231,6 +234,7 @@ $('main').addEventListener('change',e=>{const t=e.target;
  else if(t.id=='from')from=t.value;
  else if(t.id=='to')to=t.value;
  else if(t.id=='restore')return restore(t.files[0]);
+ else if(t.id=='xlsx'){const f=t.files[0];t.value='';return importExcel(f)}
  else return;
  draw()});
 $('main').addEventListener('input',e=>{const t=e.target;

@@ -1,9 +1,9 @@
-// Replace with the config from Firebase Console > Project settings > Your apps > Web
+// Firebase config ng pnhs-attendance
 export default {
-  apiKey: "REPLACE_ME",
-  authDomain: "REPLACE_ME.firebaseapp.com",
-  projectId: "REPLACE_ME",
-  appId: "REPLACE_ME",
+  apiKey: "AIzaSyDWHy5y1leawlsXG7lIC7lLlSOsSKYFqBo",
+  authDomain: "pnhs-attendance-c37d4.firebaseapp.com",
+  projectId: "pnhs-attendance-c37d4",
+  appId: "1:894365258056:web:5e6d59738de1aa84c5637d",
   // AI assistant: ilagay ang URL ng Cloudflare Worker (tingnan ang AI-SETUP.txt). Kapag blangko, basic mode.
   aiUrl: ""
 };

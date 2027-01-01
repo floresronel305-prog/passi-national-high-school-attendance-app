@@ -1,0 +1,14 @@
+EXCEL
+- Students > Import from Excel: .xlsx o .csv. Binabasa ang UNANG sheet. Kailangan ng column na "Name" o "Pangalan".
+  Puwede ring may Class, LRN, Sex, Parent / Guardian, Contact number. Nilalaktawan ang duplicate.
+  Gamitin ang "Excel template" para sa tamang format. I-format ang LRN column bilang Text.
+- Reports > Download Excel: sheets na Summary, Daily at Grades. Sinusunod ang From/To, class at search filter.
+- Hindi ito live na koneksyon: kapag may nagbago sa app, mag-download ulit.
+
+OFFLINE ATTENDANCE
+- Unang beses: may internet, buksan ang website at mag-log in. Buksan ulit nang isang beses para ma-save ang app sa device.
+- Pagkatapos, puwede nang mag-attendance kahit walang internet. Naka-save sa device at awtomatikong ise-sync
+  kapag may internet na at bukas ang app.
+- Makikita sa taas kung "Offline · naka-save sa device", "hindi pa na-sync" o "naka-sync".
+- Huwag burahin ang browser data habang may hindi pa na-sync.
+- Kung dalawang device ang nagbago ng IISANG marka, ang huling nag-sync ang masusunod.
