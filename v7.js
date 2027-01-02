@@ -39,7 +39,7 @@ ${me.teachers?.length?`<div class="card"><h2>My subject teachers</h2><div class=
 ${(me.clubs||[]).filter(c=>c.meet||c.post).map(c=>`<div class="card"><h2>${esc(c.name)}</h2><p>${esc(c.meet||'')}</p><p>${esc(c.post||'')}</p></div>`).join('')}</div>`)}
 /* nav and install */
 const fab=document.createElement('button');fab.id='get7';fab.className='btn primary';fab.textContent='Install app';fab.onclick=()=>install();document.body.append(fab);
-const tick=()=>{fab.hidden=installed();mount();for(const b of document.querySelectorAll('#side,#sheet .more')){if(window.ME||b.querySelector('[data-v=tch]'))continue;b.querySelector('[data-v=rep]')?.insertAdjacentHTML('afterend',nav('tch'))}};
+const tick=()=>{fab.hidden=installed()||!!document.querySelector('[data-act=install],[data-p=install]');mount();for(const b of document.querySelectorAll('#side,#sheet .more')){if(window.ME||b.querySelector('[data-v=tch]'))continue;b.querySelector('[data-v=rep]')?.insertAdjacentHTML('afterend',nav('tch'))}};
 new MutationObserver(tick).observe(document.getElementById('shell'),{childList:true,subtree:true});
 draw();tick();
 })();

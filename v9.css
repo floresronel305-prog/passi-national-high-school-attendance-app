@@ -1,0 +1,22 @@
+/* ultra UI: animation at lalim */
+.card{transition:translate .25s,box-shadow .25s}
+@media(hover:hover){.card:hover{translate:0 -4px;box-shadow:0 18px 40px #1c2f8030!important}}
+.btn,.nav{transition:scale .15s,filter .2s,background-color .2s}
+.btn:active,.nav:active{scale:.95}
+.btn.primary:hover{filter:brightness(1.12)}
+.hero{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 20px 44px #1c2f8055!important}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.stat .chip,.strip7 .av7{transition:rotate .3s,scale .3s}
+.stat:hover .chip,.strip7>div:hover .av7{rotate:-8deg;scale:1.15}
+.av7{box-shadow:0 0 0 3px #fff,0 0 0 5px #f2b705}
+dialog[open]{animation:pop9 .3s cubic-bezier(.2,1.3,.4,1)}
+@media(prefers-reduced-motion:no-preference){
+ .card{animation:in9 .5s cubic-bezier(.2,.8,.2,1) backwards}
+ .card:nth-child(2){animation-delay:.07s}.card:nth-child(3){animation-delay:.14s}.card:nth-child(4){animation-delay:.21s}.card:nth-child(n+5){animation-delay:.28s}
+ #get7{animation:glow9 2s infinite}
+ .hero .btn.primary{animation:glow9 2.4s infinite}
+}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.card,.btn,.nav{transition:none}}
+@keyframes in9{from{opacity:0;transform:translateY(22px) scale(.97)}}
+@keyframes pop9{from{opacity:0;transform:scale(.86)}}
+@keyframes glow9{50%{box-shadow:0 0 0 10px #f2b70500,0 0 24px #f2b705}}
