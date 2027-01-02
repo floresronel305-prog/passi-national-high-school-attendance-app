@@ -20,11 +20,21 @@ async function open(){
  ${link?`<a class="btn" href="${h(link)}" target="_blank" rel="noopener">Open group chat</a>`:''}`)
  +'<button class="btn" id="sh">Share app</button><button class="btn" id="x">Close</button>';
  if(!d.open)d.showModal();
- const q=i=>d.querySelector('#'+i);q('sh').onclick=share;q('x').onclick=()=>d.close();
+ const q=i=>d.querySelector('#'+i);q('sh').onclick=share;if(!s&&window.enrollApi)pending();q('x').onclick=()=>d.close();
  if(s){try{if(!window.QRCode)await lib('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
   new QRCode(q('qr'),{text:'PNHS|'+uid('S',s.n+'|'+s.c),width:180,height:180})}catch(e){q('qr').textContent='QR needs internet the first time.'}return}
  const put=on=>{I._teacher={name:q('tn').value.trim()||'Teacher',link:q('tl').value.trim(),on};save('info',I);open()};
  q('save').onclick=()=>put(t.on);q('on').onclick=()=>put(!t.on);q('scan').onclick=scan;
+}
+async function pending(){
+ const box=document.createElement('div');d.prepend(box);
+ try{const list=await enrollApi.list();box.innerHTML='<h3>Enrollment requests ('+list.length+')</h3>';
+  list.forEach(r=>{const row=document.createElement('p');row.innerHTML=`<b>${h(r.name)}</b><br>${h(r.cls)}<br><small>${h(r.email)}</small><button class="btn primary">Enroll</button><button class="btn">Remove</button>`;
+   const [yes,no]=row.querySelectorAll('button');
+   yes.onclick=async()=>{try{await enrollApi.approve(r.uid);let x=S.find(y=>(I[y.id]||{}).login_email===r.email);
+     if(!x){x={id:Date.now(),n:r.name,c:r.cls};S.push(x);I[x.id]={login_email:r.email};save('students',S);save('info',I)}row.remove();draw();toast(r.name+' enrolled')}catch(e){toast('Could not enroll. Check your internet.')}};
+   no.onclick=()=>enrollApi.reject(r.uid).then(()=>row.remove());box.append(row)});
+ }catch(e){box.textContent='Enrollment list not available. Publish the new firestore.rules.'}
 }
 async function scan(){
  const v=d.querySelector('video');

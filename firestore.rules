@@ -8,10 +8,21 @@ service cloud.firestore {
     match /app/{doc} { allow read, write: if isAdmin(); }
     // Admin list: add or remove only from the Firebase console
     match /admins/{uid} { allow get: if request.auth != null && request.auth.uid == uid; allow write: if false; }
+    // Enrollment requests: a student creates their own, only a teacher approves
+    match /enroll/{uid} {
+      allow read, delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.approved == false && request.resource.data.at == request.time
+        && request.resource.data.email == request.auth.token.email.lower();
+      allow update: if isAdmin();
+    }
     // One private record per student
     match /portal/{key} {
       allow read: if isAdmin() || (request.auth != null && (
         (request.auth.token.get('email_verified', false) == true && request.auth.token.get('email', '').lower() == key)
+        || (exists(/databases/$(database)/documents/enroll/$(request.auth.uid))
+          && get(/databases/$(database)/documents/enroll/$(request.auth.uid)).data.approved == true
+          && request.auth.token.get('email', '').lower() == key)
         || request.auth.token.get('phone_number', '') == key));
       allow write: if isAdmin();
     }

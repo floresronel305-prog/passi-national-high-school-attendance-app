@@ -183,7 +183,7 @@ async function start(){
     q('#f').onsubmit=e=>{e.preventDefault();A.sendPasswordResetEmail(auth,q('#em').value).then(done).catch(x=>x.code==='auth/user-not-found'?done():fail(x))};
   }
   function create(){
-    card(`<h2>Create student account</h2><p class="mut">Use the email your teacher saved in your profile.</p><form id="f"><input id="em" type="email" placeholder="Email" aria-label="Email" required><input id="pw" type="password" placeholder="Password (6 or more characters)" aria-label="Password" minlength="6" autocomplete="new-password" required><button class="btn primary wide">Create account</button></form>${back}<p id="msg" role="alert"></p>`);
+    card(`<h2>Create student account</h2><p class="mut">No email link needed. After this, you send an enrollment request.</p><form id="f"><input id="em" type="email" placeholder="Email" aria-label="Email" required><input id="pw" type="password" placeholder="Password (6 or more characters)" aria-label="Password" minlength="6" autocomplete="new-password" required><button class="btn primary wide">Create account</button></form>${back}<p id="msg" role="alert"></p>`);
     q('#back').onclick=()=>login();
     q('#f').onsubmit=e=>{e.preventDefault();A.createUserWithEmailAndPassword(auth,q('#em').value,q('#pw').value).catch(fail)};
   }
@@ -208,6 +208,21 @@ async function start(){
     send();
   }
 
+  /* ---------- enrollment: teacher approves, unapproved requests expire in 3 days ---------- */
+  const DAYS3=3*864e5,old=d=>d.at&&Date.now()-d.at.toMillis()>DAYS3;
+  async function enroll(user){
+    try{
+      const ref=D.doc(db,'enroll',user.uid),s=await D.getDoc(ref),d=s.data();
+      if(d&&d.approved){user.approved=true;return student(user)}
+      if(d&&old(d)){await D.deleteDoc(ref);await user.delete();return login('Your request expired after 3 days, so the account was removed. Create it again.')}
+      card(d?'<h2>Waiting for your teacher</h2><p class="mut">Your request is on the teacher list. It is removed if not approved within 3 days.</p><button class="btn primary wide" id="go">Check again</button><button class="btn wide" id="back">Sign out</button>'
+       :'<h2>Enroll</h2><form id="f"><input id="nm" placeholder="Full name" maxlength="80" required><input id="cl" placeholder="Grade and section, e.g. Grade 8 - Rizal" maxlength="60" required><button class="btn primary wide">Send to teacher</button></form><button class="btn wide" id="back">Sign out</button><p id="msg" class="bad"></p>');
+      q('#back').onclick=outStudent;
+      if(d)q('#go').onclick=()=>enroll(user);
+      else q('#f').onsubmit=e=>{e.preventDefault();D.setDoc(ref,{name:q('#nm').value.trim(),cls:q('#cl').value.trim(),email:user.email.toLowerCase(),approved:false,at:D.serverTimestamp()}).then(()=>enroll(user)).catch(fail)};
+    }catch(e){problem(e)}
+  }
+
   /* ---------- after sign-in ---------- */
   const outStudent=async()=>{stop&&stop();await A.signOut(auth);location.reload()};
   function student(user){
@@ -215,10 +230,10 @@ async function start(){
     if(pending().length)return A.signOut(auth).then(()=>login('This device has unsynced teacher records. A teacher must sign in first.'));
     wipe();
     const key=user.phoneNumber||(user.email||'').toLowerCase();
-    if(!user.phoneNumber&&!user.emailVerified){if(!user.email)return A.signOut(auth).then(()=>login('That account shared no email. Use Google, email or phone.'));return verify(user)}
+    if(!user.phoneNumber&&!user.emailVerified){if(!user.email)return A.signOut(auth).then(()=>login('That account shared no email. Use Google, email or phone.'));if(!user.approved)return enroll(user)}
     stop&&stop();let shown=false;
     stop=D.onSnapshot(D.doc(db,'portal',key),s=>{
-      if(!s.exists()){card(`<h2>Not enrolled yet</h2><p class="mut">Ask your teacher to add <b>${esc(key)}</b> to your student profile.</p><button class="btn wide" id="back">Sign out</button>`);q('#back').onclick=outStudent;return}
+      if(!s.exists()){if(!user.phoneNumber&&!user.approved){enroll(user);return}card(`<h2>Not enrolled yet</h2><p class="mut">Ask your teacher to add <b>${esc(key)}</b> to your student profile.</p><button class="btn wide" id="back">Sign out</button>`);q('#back').onclick=outStudent;return}
       const again=shown;shown=true;hide();showStudent(JSON.parse(s.data().v),outStudent);if(again)toast('Your school records were updated.');
     },e=>{if(!shown)problem(e)});
   }
@@ -230,6 +245,10 @@ async function start(){
     if(d.id==='records')return true;
     return KEYS.includes(d.id)&&(get('base_'+d.id)===null||!same(parse(get('base_'+d.id)),parse(d.data().v)));
   };
+  window.enrollApi={
+    async list(){const out=[];for(const x of (await D.getDocs(D.collection(db,'enroll'))).docs){const d=x.data();if(d.approved)continue;if(old(d))await D.deleteDoc(x.ref);else out.push({uid:x.id,...d})}return out},
+    approve:uid=>D.updateDoc(D.doc(db,'enroll',uid),{approved:true}),
+    reject:uid=>D.deleteDoc(D.doc(db,'enroll',uid))};
   window.cloudToken=()=>auth.currentUser?auth.currentUser.getIdToken():null;
 
   async function adminStart(user){
