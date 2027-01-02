@@ -18,6 +18,16 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email.lower();
       allow update: if isAdmin();
     }
+    // Announcement read receipts: a student writes only their own, teachers read all
+    match /reads/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['who','name','cls','read','at'])
+        && (request.resource.data.who == request.auth.token.get('email', '').lower()
+          || request.resource.data.who == request.auth.token.get('phone_number', ''))
+        && request.resource.data.name is string && request.resource.data.name.size() < 100
+        && request.resource.data.read is list && request.resource.data.read.size() <= 30;
+    }
     // One private record per student
     match /portal/{key} {
       allow read: if isAdmin() || (request.auth != null && (

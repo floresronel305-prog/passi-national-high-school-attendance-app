@@ -191,7 +191,7 @@ let ask=window.__bip||null;addEventListener('beforeinstallprompt',e=>{e.preventD
 const act={
  ai:d=>{window.openAI&&openAI(d.id);return false},
  go:d=>{view=d.v;find='';cls=''},
- more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','qr','map','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
+ more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','evt','qr','map','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
  logout:()=>{window.cloudLogout();return false},
  layout:d=>{pref=d.id;save('layout',pref);layout()},
  sound:()=>{Sound.toggle()},

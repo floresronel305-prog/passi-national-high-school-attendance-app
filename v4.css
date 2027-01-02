@@ -11,3 +11,8 @@ body::after{z-index:-1;inset:-20%;background:radial-gradient(circle at 20% 25%,#
 @media (prefers-reduced-motion:reduce){body::after{animation:none}}
 .hero3 h2,.hero3 p{color:#fff!important}.hero3 h2::before{display:none}
 html body #main .card.hero3{background:linear-gradient(160deg,#0f1c57,#1c2f80)!important}
+#myqr img,#myqr canvas{margin:12px auto;max-width:100%}#myqr{background:#fff;padding:4px}
+.pnav{overflow-x:auto}.pnav button{min-width:64px;flex:1 0 auto}
+@media(max-width:480px){#portal table{font-size:.78rem}#portal th,#portal td{padding:8px 4px!important;letter-spacing:0;min-width:0!important}}
+html body #portal .card.hero3{background:linear-gradient(160deg,#0f1c57,#1c2f80)!important}
+@media(max-width:480px){.phead [data-p=install],.phead [data-p=sound]{display:none!important}}

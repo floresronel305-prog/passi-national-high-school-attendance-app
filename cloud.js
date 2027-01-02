@@ -1,6 +1,6 @@
 import config from './firebase-config.js';
 import {merge,same,byMonth} from './sync.js';
-const KEYS=['students','records','info','grades','sched','news','clubs'];
+const KEYS=['students','records','info','grades','sched','news','clubs','events'];
 const box=document.createElement('div');
 box.className='authbg';
 document.body.append(box);
@@ -120,7 +120,9 @@ async function start(){
         records:Object.fromEntries(Object.entries(R).filter(([,r])=>r[x.id]).map(([d,r])=>[d,r[x.id]])),
         grades:G[x.id]||{},
         schedule:(data.sched||[]).filter(r=>!r[3]||(c&&r[3].toLowerCase().includes(c))),
-        news:(data.news||[]).slice(0,30)});
+        news:(data.news||[]).slice(0,30),
+        events:(data.events||[]).map(e=>({name:e.name,date:e.date,status:e.marks?.[x.id]||'Not marked'})),
+        clubs:Object.entries(JSON.parse(localStorage.getItem('clubs')||'{}')).flatMap(([name,c])=>{const m=(c.m||[]).find(m=>m.id===x.id);return m?[{name,admin:!!m.a,count:c.m.length,officers:c.m.filter(o=>o.a).map(o=>o.n)}]:[]})});
       for(const key of [String(info.login_email||'').trim().toLowerCase(),phoneKey(info.login_phone)]){
         if(!key||key.includes('/'))continue;
         if(want.has(key)){taken.add(key);continue}
@@ -238,6 +240,8 @@ async function start(){
     const key=user.phoneNumber||(user.email||'').toLowerCase();
     if(!user.phoneNumber&&!user.emailVerified){if(!user.email)return A.signOut(auth).then(()=>login('That account shared no email. Use Google, email or phone.'));if(!user.approved)return enroll(user)}
     stop&&stop();let shown=false;
+    window.readApi={mark:ids=>{const v=ids.join(','),k='read_'+user.uid;if(!ids.length||!window.ME||localStorage.getItem(k)===v)return;
+      D.setDoc(D.doc(db,'reads',user.uid),{who:key,name:String(window.ME.name),cls:String(window.ME.class||''),read:ids,at:D.serverTimestamp()}).then(()=>localStorage.setItem(k,v)).catch(e=>console.warn(e))}};
     stop=D.onSnapshot(D.doc(db,'portal',key),s=>{
       if(!s.exists()){if(!user.phoneNumber&&!user.approved){enroll(user);return}card(`<h2>Not enrolled yet</h2><p class="mut">Ask your teacher to add <b>${esc(key)}</b> to your student profile.</p><button class="btn wide" id="back">Sign out</button>`);q('#back').onclick=outStudent;return}
       const again=shown;shown=true;hide();showStudent(JSON.parse(s.data().v),outStudent);if(again)toast('Your school records were updated.');
@@ -253,6 +257,7 @@ async function start(){
   };
   window.orgApi={get:async()=>{const s=await D.getDoc(D.doc(db,'public','org'));return s.exists()?JSON.parse(s.data().v):null},
     put:l=>D.setDoc(D.doc(db,'public','org'),{v:JSON.stringify(l)})};
+  window.readApi={list:async()=>(await D.getDocs(D.collection(db,'reads'))).docs.map(d=>d.data())};
   window.enrollApi={
     async list(){const out=[];for(const x of (await D.getDocs(D.collection(db,'enroll'))).docs){const d=x.data();if(d.approved)continue;if(old(d))await D.deleteDoc(x.ref);else out.push({uid:x.id,...d})}return out},
     approve:uid=>D.updateDoc(D.doc(db,'enroll',uid),{approved:true}),

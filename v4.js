@@ -2,6 +2,7 @@
 /* Holidays: Proclamation No. 1427 s. 2026. Add the Eid dates here once proclaimed. */
 const R_='Regular holiday',N_='Special non-working day';
 const HOL={'01-01':['New Year’s Day',R_],'02-06':['Chinese New Year',N_],'02-25':['EDSA People Power Anniversary','Special working day'],'03-25':['Maundy Thursday',R_],'03-26':['Good Friday',R_],'03-27':['Black Saturday',N_],'04-09':['Araw ng Kagitingan',R_],'05-01':['Labor Day',R_],'06-12':['Independence Day',R_],'08-21':['Ninoy Aquino Day',N_],'08-30':['National Heroes Day',R_],'11-01':['All Saints’ Day',N_],'11-02':['All Souls’ Day',N_],'11-30':['Bonifacio Day',R_],'12-08':['Immaculate Conception',N_],'12-24':['Christmas Eve',N_],'12-25':['Christmas Day',R_],'12-30':['Rizal Day',R_],'12-31':['Last Day of the Year',N_]};
+window.HOL=HOL;
 const hol=k=>k.startsWith('2027-')?HOL[k.slice(5)]:null;
 const sch=screens.sch;
 screens.sch=()=>{let month='',sel='';const html=sch().replace(/class="([^"]*)" data-act="cday" data-id="(\d{4}-\d\d-\d\d)"/g,(all,c,k)=>{month=k.slice(0,7);if(/\bon\b/.test(c))sel=k;const h=hol(k);return h?`class="${c} hol" title="${h[0]}" data-act="cday" data-id="${k}"`:all});
@@ -20,6 +21,7 @@ const reader=async()=>{if(window.jsQR)return;try{await lib('https://cdn.jsdelivr
 const logs=()=>log.map(l=>`<div class="row"><b style="flex:1">${esc(l[0])}</b><span class="tag ${l[1]}">${l[1]}</span><small>${l[2]}</small></div>`).join('')||'<p>No scans yet.</p>';
 const say=m=>{const e=$('qrmsg');if(e)e.textContent=m};
 function mark(text){const x=S.find(s=>code(s)===text.trim());if(!x){say('This QR is not in your student list.');return}
+ if(window.eventMark?.(x,say)){window.Sound?.play('notify');navigator.vibrate?.(120);return}
  const d=day(),had=(R[d]||{})[x.id];if(had==='Present'||had==='Late'){say(x.n+' is already marked '+had+'.');return}
  const now=new Date(),hm=now.toTimeString().slice(0,5),k=hm>late?'Late':'Present';
  (R[d]=R[d]||{})[x.id]=k;save('records',R);log.unshift([x.n,k,hm]);$('qrlog').innerHTML=logs();say(x.n+' marked '+k+'.');window.Sound?.play('notify');navigator.vibrate?.(120)}
@@ -35,7 +37,7 @@ async function start(){if(stream||starting)return;starting=true;
    if(data&&stream&&(data!==last||Date.now()-lastAt>4000)){last=data;lastAt=Date.now();mark(data)}}
   setTimeout(tick,150)})()}
 V.qr=['QR attendance','check'];
-screens.qr=()=>`<div class="card"><h2>Scan student QR</h2><div id="qrbox"></div><p id="qrmsg" role="status">Tap Start camera to begin.</p><div class="tools"><button class="btn primary" data-act="qron">Start camera</button><button class="btn" data-act="qroff">Stop</button></div>
+screens.qr=()=>`<div class="card"><h2>Scan student QR</h2><div id="qrbox"></div><p id="qrmsg" role="status">Tap Scan QR code to begin.</p><div class="tools"><button class="btn primary" data-act="qron">Scan QR code</button><button class="btn" data-act="qroff">Stop</button></div>
 <label>Late after<input type="time" id="lateAt" value="${late}"></label></div><div class="card"><h2>Scanned now</h2><div id="qrlog">${logs()}</div></div>
 <div class="card"><h2>Print student QR cards</h2><select id="qrcls" aria-label="Class"><option value="">All classes</option>${classes().map(c=>`<option>${esc(c)}</option>`).join('')}</select><div class="tools"><button class="btn primary" data-act="qrprint">Print QR cards</button></div></div>`;
 act.qron=()=>{start();return false};act.qroff=()=>{stop();video.remove();say('Camera stopped.');return false};
