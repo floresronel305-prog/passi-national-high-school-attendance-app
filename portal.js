@@ -2,6 +2,7 @@
 /* Student panel. Shows one student's own data only; it never writes to the teacher records. */
 (()=>{
 const TRACKS={jhs:{label:'Junior High School',p:'#1d4ed8',a:'#38bdf8'},shs:{label:'Senior High School',p:'#b91c1c',a:'#fb7185'},ste:{label:'Science, Technology and Engineering (STE)',p:'#1e3a8a',a:'#facc15'}};
+window.TRACKS=TRACKS;
 window.trackOf=c=>/\bSTE\b/i.test(c||'')?'ste':/\b(1[12])\b|\bSHS\b|senior/i.test(c||'')?'shs':'jhs';
 const TABS=[['home','Home','home'],['att','Attendance','check'],['grd','Grades','chart'],['sch','Schedule','calendar'],['ann','Announcements','bell']];
 let tab='home',month=day().slice(0,7),out=null;

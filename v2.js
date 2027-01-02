@@ -73,7 +73,7 @@ const more=[['annex','Annex','#6d28d9'],['night','Night Class','#111']];
 new MutationObserver(()=>{
  const r=document.querySelector('.v2r');
  if(r&&!r.querySelector('[data-r=annex]'))more.forEach(([k,l,c])=>r.insertAdjacentHTML('beforeend',`<button type="button" data-r="${k}" style="background:${c}">${l}</button>`));
- const last=document.querySelector('[data-role=shs]');
+ const last=document.querySelector('button[data-role=shs]');
  if(last&&!last.parentNode.querySelector('[data-role=annex]'))more.forEach(([k,l,c])=>{const n=last.cloneNode();n.dataset.role=k;n.className='btn wide role';n.textContent=l;n.style.cssText=`background:${c};color:#fff`;n.onclick=()=>{sessionStorage.setItem('demo',k);location.reload()};last.parentNode.append(n)});
 }).observe(document.body,{childList:true,subtree:true});
 /* a saved annex/night preview may have rendered before this file loaded */

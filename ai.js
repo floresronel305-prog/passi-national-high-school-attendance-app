@@ -48,8 +48,11 @@ function makeAction(name,a){
 }
 
 /* ---- built-in helper (no internet or no server) ---- */
-function local(q){
- const s=q.toLowerCase(),t=day();
+/* Tagalog words for the free basic AI */
+const TL=[[/sino(ng)?/g,'who'],[/(wala|lumiban)/g,'absent'],[/(huli|nahuli)/g,'late'],[/(pumasok|andito|nandito)/g,'present'],[/(ngayon|ngayong araw)/g,'today'],
+ [/(marka|grado)/g,'grades'],[/(iskedyul|oras ng klase)/g,'schedule'],[/(anunsyo|balita)/g,'announcements'],[/(buod|ilan)/g,'summary'],[/(bawat|kada) (klase|section|seksyon)/g,'by class'],[/(kumusta|musta|magandang \w+)/g,'hello'],[/tulong/g,'help']];
+function local(q){window.localAI=local;
+ const s=TL.reduce((v,[a,b])=>v.replace(new RegExp('\\b'+a.source+'\\b','g'),b),q.toLowerCase()),t=day();
  const avg=(x,n)=>{const v=Object.values((G[x.id]||{})[n]||{}).filter(g=>g!=null);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):null};
  const grades=x=>[1,2,3,4].map(n=>avg(x,n)&&`Quarter ${n}: ${avg(x,n)}`).filter(Boolean).join('\n')||'No grades yet.';
  const sched=()=>C.length?C.map(r=>'• '+r.filter(Boolean).join(' · ')).join('\n'):'No schedule yet.';

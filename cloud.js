@@ -245,6 +245,8 @@ async function start(){
     if(d.id==='records')return true;
     return KEYS.includes(d.id)&&(get('base_'+d.id)===null||!same(parse(get('base_'+d.id)),parse(d.data().v)));
   };
+  window.orgApi={get:async()=>{const s=await D.getDoc(D.doc(db,'public','org'));return s.exists()?JSON.parse(s.data().v):null},
+    put:l=>D.setDoc(D.doc(db,'public','org'),{v:JSON.stringify(l)})};
   window.enrollApi={
     async list(){const out=[];for(const x of (await D.getDocs(D.collection(db,'enroll'))).docs){const d=x.data();if(d.approved)continue;if(old(d))await D.deleteDoc(x.ref);else out.push({uid:x.id,...d})}return out},
     approve:uid=>D.updateDoc(D.doc(db,'enroll',uid),{approved:true}),
