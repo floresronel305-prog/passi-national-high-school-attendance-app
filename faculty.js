@@ -1,6 +1,6 @@
 (()=>{
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const btn=document.createElement('button');btn.id='fb7';btn.textContent='Faculty';btn.hidden=true;
+const btn=document.createElement('button');btn.id='fb7';btn.textContent='Faculty';btn.setAttribute('aria-label','Faculty');btn.hidden=true;
 const d=document.createElement('dialog');d.id='org';document.body.append(btn,d);
 let list=[];
 const put=async()=>{I._org=list;save('info',I);try{await window.orgApi?.put(list)}catch(e){toast('Saved here only. Publish the new firestore.rules.')}draw_()};

@@ -59,7 +59,7 @@ setInterval(()=>{
   r.onclick=e=>{const k=e.target.dataset.r;if(k)root.dataset.role=k};f.before(r)}
  const auth=document.querySelector('.authwrap'),inside=auth&&auth.offsetParent;
  b.hidden=!!inside;
- if(!inside){const s=who();root.dataset.role=s?trackOf(s.c):'admin';b.textContent=s?'My ID':'Teacher tools'}
+ if(!inside){const s=who();root.dataset.role=s?trackOf(s.c):'admin';b.textContent=s?'My ID':'Teacher tools';b.setAttribute('aria-label',b.textContent)}
 },700);
 })();
 /* Annex and Night class panels, plus background */
