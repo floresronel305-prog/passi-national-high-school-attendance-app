@@ -165,7 +165,9 @@ async function start(){
   function login(msg){
     card(`<h2>Sign in</h2><p class="mut">For teachers, administrators and students</p>
      <form id="f"><label>Email<input id="em" type="email" placeholder="name@example.com" autocomplete="username" required></label><label>Password<span class="pwbox"><input id="pw" type="password" placeholder="Your password" autocomplete="current-password" required><button type="button" class="link" id="eye" aria-pressed="false">Show</button></span></label><button class="btn primary wide">Sign in</button></form>
-     <div class="links"><button class="link" id="forgot">Forgot password?</button><button class="link" id="create">Create student account</button></div>
+     <div class="links"><button class="link" id="forgot">Forgot password?</button></div>
+     <button class="btn wide" id="create">New student? Sign up</button>
+     <div id="quick" class="quick-login"></div>
      <div class="or"><span>or continue with</span></div>
      <div class="social"><button class="btn" id="g">Continue with Google (Gmail)</button><button class="btn fb" id="fb">Continue with Facebook</button><button class="btn" id="ph">Continue with phone number</button></div>
      <p id="msg" role="alert" class="bad"></p>`);
@@ -174,6 +176,10 @@ async function start(){
     q('#f').onsubmit=e=>{e.preventDefault();A.signInWithEmailAndPassword(auth,q('#em').value,q('#pw').value).catch(fail)};
     q('#g').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider).catch(fail);
     q('#fb').onclick=()=>{const p=new A.FacebookAuthProvider;p.addScope('email');A.signInWithPopup(auth,p).catch(fail)};
+    let list=[];try{list=JSON.parse(localStorage.getItem('accounts'))||[]}catch(e){}
+    for(const a of list){const b=document.createElement('button');b.type='button';b.className='btn wide';b.textContent='Continue as '+a.e;
+      b.onclick=()=>{if(a.g){const p=new A.GoogleAuthProvider;p.setCustomParameters({login_hint:a.e});A.signInWithPopup(auth,p).catch(fail)}else{q('#em').value=a.e;q('#pw').focus()}};q('#quick').append(b)}
+    if(list.length){const x=document.createElement('button');x.type='button';x.className='link';x.textContent='Forget saved accounts';x.onclick=()=>{localStorage.removeItem('accounts');q('#quick').textContent=''};q('#quick').append(x)}
     q('#forgot').onclick=forgot;q('#create').onclick=create;q('#ph').onclick=phone;
   }
   function forgot(){
@@ -183,9 +189,9 @@ async function start(){
     q('#f').onsubmit=e=>{e.preventDefault();A.sendPasswordResetEmail(auth,q('#em').value).then(done).catch(x=>x.code==='auth/user-not-found'?done():fail(x))};
   }
   function create(){
-    card(`<h2>Create student account</h2><p class="mut">No email link needed. After this, you send an enrollment request.</p><form id="f"><input id="em" type="email" placeholder="Email" aria-label="Email" required><input id="pw" type="password" placeholder="Password (6 or more characters)" aria-label="Password" minlength="6" autocomplete="new-password" required><button class="btn primary wide">Create account</button></form>${back}<p id="msg" role="alert"></p>`);
+    card(`<h2>Sign up</h2><p class="mut">No email link needed. After this, you send an enrollment request.</p><form id="f"><input id="em" type="email" placeholder="Email" aria-label="Email" required><input id="pw" type="password" placeholder="Password (6 or more characters)" aria-label="Password" minlength="6" autocomplete="new-password" required><input id="pw2" type="password" placeholder="Confirm password" aria-label="Confirm password" autocomplete="new-password" required><button class="btn primary wide">Create account</button></form>${back}<p id="msg" role="alert"></p>`);
     q('#back').onclick=()=>login();
-    q('#f').onsubmit=e=>{e.preventDefault();A.createUserWithEmailAndPassword(auth,q('#em').value,q('#pw').value).catch(fail)};
+    q('#f').onsubmit=e=>{e.preventDefault();if(q('#pw').value!==q('#pw2').value)return say('Passwords do not match');A.createUserWithEmailAndPassword(auth,q('#em').value,q('#pw').value).catch(fail)};
   }
   let captcha;
   function phone(){
@@ -270,7 +276,11 @@ async function start(){
     enter();later();
   }
 
+  A.setPersistence(auth,A.indexedDBLocalPersistence).catch(()=>A.setPersistence(auth,A.browserLocalPersistence)).catch(e=>console.warn(e));
   A.onAuthStateChanged(auth,async user=>{
+    if(user&&user.email){let list=[];try{list=JSON.parse(localStorage.getItem('accounts'))||[]}catch(e){}
+      const google=user.providerData.some(p=>p.providerId==='google.com');
+      localStorage.setItem('accounts',JSON.stringify([{e:user.email,g:google},...list.filter(a=>a.e!==user.email)].slice(0,3)))}
     if(ready)return;
     if(!user){stop&&stop();if(!pending().length)wipe();return login()}
     try{

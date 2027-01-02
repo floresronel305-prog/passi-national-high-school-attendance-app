@@ -17,14 +17,5 @@ act.cert=()=>{if(!v('ct_n')){toast('Enter the recipient name');return false}
  const st=Object.assign(document.createElement('style'),{textContent:'@page{size:A4 landscape;margin:0}'});
  document.head.append(st);document.body.append(d);document.body.classList.add('pc');
  addEventListener('afterprint',()=>{document.body.classList.remove('pc');d.remove();st.remove()},{once:true});setTimeout(()=>print(),400);return false};
-/* shortcut login: remembers email addresses only, never passwords */
-const emails=()=>{try{return JSON.parse(localStorage.getItem('emails'))||[]}catch(e){return[]}};
-const quick=()=>{const i=document.querySelector('.authwrap #em[autocomplete="username"]');if(!i||i.dataset.q)return;i.dataset.q=1;
- const box=document.createElement('div');box.className='quick-login';
- for(const m of emails()){const b=Object.assign(document.createElement('button'),{type:'button',className:'btn',textContent:'Continue as '+m,onclick:()=>{i.value=m;document.querySelector('.authwrap #pw')?.focus()}});box.append(b)}
- if(box.children.length)box.append(Object.assign(document.createElement('button'),{type:'button',className:'link',textContent:'Forget saved accounts',onclick:()=>{localStorage.removeItem('emails');box.remove()}}));
- i.form?.before(box);
- i.form?.addEventListener('submit',()=>{const m=i.value.trim();if(m)localStorage.setItem('emails',JSON.stringify([m,...emails().filter(x=>x!==m)].slice(0,3)))},true)};
-new MutationObserver(quick).observe(document.body,{childList:true,subtree:true});quick();
 draw();
 })();

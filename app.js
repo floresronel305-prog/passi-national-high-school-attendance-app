@@ -45,7 +45,7 @@ const SUB=['English','Filipino','Mathematics','Science','Araling Panlipunan','MA
 const F=[['lrn','LRN'],['bday','Birthday','date'],['sex','Sex'],['addr','Address'],['guard','Parent / Guardian'],['phone','Contact number','tel'],['email','Email','email'],['adv','Adviser'],['login_email','Student sign-in email','email'],['login_phone','Student sign-in phone','tel']];
 const V={dash:['Dashboard','home'],att:['Attendance','check'],stu:['Students','users'],pro:['Profile','id'],grd:['Grades','chart'],sch:['Schedule','calendar'],rep:['Reports','file'],ann:['Announcements','bell'],thm:['Themes','sliders'],abt:['About','info']};
 let view=new URLSearchParams(location.search).get('v')||sessionStorage.getItem('view'),date=day(),q=1,sel,find='',cls='',month=day().slice(0,7),from='',to='';
-if(!V[view])view='dash';
+window.wanted=view;if(!V[view])view='dash';
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -191,7 +191,7 @@ let ask=window.__bip||null;addEventListener('beforeinstallprompt',e=>{e.preventD
 const act={
  ai:d=>{window.openAI&&openAI(d.id);return false},
  go:d=>{view=d.v;find='';cls=''},
- more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
+ more:()=>{$('sheet').innerHTML=`<div><div class="center">${viewSwitch()}</div><div class="more">${['pro','grd','sch','rep','ann','qr','map','thm','abt'].map(nav).join('')}${installed()?'':`<button class="nav" data-act="install">${ic('down')}<span>Install app</span></button>`}${logout()}</div></div>`;$('sheet').hidden=false;return false},
  logout:()=>{window.cloudLogout();return false},
  layout:d=>{pref=d.id;save('layout',pref);layout()},
  sound:()=>{Sound.toggle()},

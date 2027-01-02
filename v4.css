@@ -1,0 +1,13 @@
+html{background:var(--bg)}body{background:transparent!important}#main{background:transparent}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none}
+body::before{background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 94%,transparent)),url(gate.jpg) center/cover}
+body::after{z-index:-1;inset:-20%;background:radial-gradient(circle at 20% 25%,#1c4fd840,transparent 38%),radial-gradient(circle at 80% 30%,#f2b70540,transparent 34%),radial-gradient(circle at 55% 85%,#0ea5e938,transparent 40%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,4%) scale(1.08)}}
+.cal .hol{background:#e11d4822;color:var(--bad);font-weight:800}.cal .on.hol{background:var(--bad);color:#fff}
+.holnow{border-left:6px solid var(--bad)}.hd4{min-width:40px;text-align:center;color:var(--bad);font-size:1.4rem}
+#qrbox video{width:100%;max-height:55vh;object-fit:cover;border-radius:14px;border:3px solid #f2b705;margin-top:10px}
+.qrsheet{display:none}.qrsheet i{display:block;width:180px;margin:auto}
+@media print{body::before,body::after{display:none}body.pc>#pcard.qrsheet{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6mm}.qrsheet>div{break-inside:avoid;border:1px dashed #555;padding:4mm}.qrsheet b,.qrsheet small{display:block;color:#000}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+.hero3 h2,.hero3 p{color:#fff!important}.hero3 h2::before{display:none}
+html body #main .card.hero3{background:linear-gradient(160deg,#0f1c57,#1c2f80)!important}
