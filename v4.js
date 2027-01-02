@@ -16,6 +16,7 @@ const lib=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.sr
 const video=Object.assign(document.createElement('video'),{muted:true,playsInline:true});
 let stream=null,late=localStorage.getItem('lateAt')||'07:30',log=[],last='',lastAt=0,starting=false;
 const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
+const reader=async()=>{if(window.jsQR)return;try{await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js')}catch(e){await lib('https://unpkg.com/jsqr@1.4.0/dist/jsQR.js')}};
 const logs=()=>log.map(l=>`<div class="row"><b style="flex:1">${esc(l[0])}</b><span class="tag ${l[1]}">${l[1]}</span><small>${l[2]}</small></div>`).join('')||'<p>No scans yet.</p>';
 const say=m=>{const e=$('qrmsg');if(e)e.textContent=m};
 function mark(text){const x=S.find(s=>code(s)===text.trim());if(!x){say('This QR is not in your student list.');return}
@@ -23,14 +24,15 @@ function mark(text){const x=S.find(s=>code(s)===text.trim());if(!x){say('This QR
  const now=new Date(),hm=now.toTimeString().slice(0,5),k=hm>late?'Late':'Present';
  (R[d]=R[d]||{})[x.id]=k;save('records',R);log.unshift([x.n,k,hm]);$('qrlog').innerHTML=logs();say(x.n+' marked '+k+'.');window.Sound?.play('notify');navigator.vibrate?.(120)}
 async function start(){if(stream||starting)return;starting=true;
- try{if(!window.jsQR)await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js')}catch(e){starting=false;return say('The scanner needs internet the first time.')}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){starting=false;return say('Camera blocked. Allow camera access and open the app on https.')}
+ say('Opening the scanner…');let det=null;try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+ if(!det){try{await reader()}catch(e){starting=false;return say('The QR reader could not load. Check your internet, then try again.')}}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){starting=false;return say('Camera problem ('+(e.name||'no camera')+'). Allow the camera in your browser settings.')}
  starting=false;video.srcObject=stream;await video.play();say('Point the camera at a student QR.');
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
- (function tick(){if(!stream)return;const box=$('qrbox');if(!box||document.hidden){stop();return}
+ (async function tick(){if(!stream)return;const box=$('qrbox');if(!box||document.hidden){stop();return}
   if(video.parentNode!==box)box.append(video);
-  if(video.videoWidth){c.width=video.videoWidth;c.height=video.videoHeight;g.drawImage(video,0,0);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);
-   if(r&&(r.data!==last||Date.now()-lastAt>4000)){last=r.data;lastAt=Date.now();mark(r.data)}}
+  if(video.videoWidth){let data='';if(det){try{data=(await det.detect(video))[0]?.rawValue||''}catch(e){det=null;reader().catch(()=>say('The QR reader could not load.'))}}else if(window.jsQR){c.width=video.videoWidth;c.height=video.videoHeight;g.drawImage(video,0,0);data=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
+   if(data&&stream&&(data!==last||Date.now()-lastAt>4000)){last=data;lastAt=Date.now();mark(data)}}
   setTimeout(tick,150)})()}
 V.qr=['QR attendance','check'];
 screens.qr=()=>`<div class="card"><h2>Scan student QR</h2><div id="qrbox"></div><p id="qrmsg" role="status">Tap Start camera to begin.</p><div class="tools"><button class="btn primary" data-act="qron">Start camera</button><button class="btn" data-act="qroff">Stop</button></div>
