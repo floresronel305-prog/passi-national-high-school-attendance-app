@@ -10,9 +10,11 @@ V.grp=['Clubs','users'];
 screens.grp=()=>{if(!cur)return `<div class="clubs">${NAMES.map((n,i)=>`<button class="card club" style="--i:${i}" data-act="copen" data-id="${i}">${badge(n)}<b>${n}</b><small>${get(n).m.length} members</small></button>`).join('')}</div>`;
  const c=get(cur),list=c.m.map((x,i)=>({x,i})).sort((a,b)=>b.x.a-a.x.a||a.x.n.localeCompare(b.x.n));
  return `<div class="card" style="text-align:center"><button class="btn" data-act="cback">Back to clubs</button><div>${badge(cur)}</div><h2>${cur}</h2><label class="btn">Upload logo<input id="clg" type="file" accept="image/*" hidden></label></div>
+ <div class="card"><h2>Meeting and announcement</h2><input id="cmt" placeholder="Meeting day, time and place" aria-label="Meeting" value="${esc(c.meet||'')}"><input id="cps" placeholder="Announcement" aria-label="Announcement" value="${esc(c.post||'')}"><div class="tools"><button class="btn primary" data-act="cinfo">Save</button></div></div>
  <div class="card"><h2>Add member</h2><select id="cmem" aria-label="Student"><option value="">Pick a student</option>${S.filter(s=>!c.m.some(x=>x.id===s.id)).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select><div class="tools"><button class="btn primary" data-act="cadd">Add</button></div></div>
  <div class="card"><h2>Members</h2>${list.map(({x,i})=>`<div class="row"><div style="flex:1"><b>${esc(x.n)}</b>${x.a?' <span class="tag Present">Student admin</span>':''}</div><button class="btn" data-act="cadm" data-id="${i}">${x.a?'Remove admin':'Make admin'}</button><button class="btn" data-act="cdel" data-id="${i}">Remove</button></div>`).join('')||'<p>No members yet.</p>'}</div>`};
 act.copen=d=>{cur=NAMES[+d.id]};act.cback=()=>{cur=null};
+act.cinfo=()=>{const c=get(cur);c.meet=document.getElementById('cmt').value.trim();c.post=document.getElementById('cps').value.trim();if(keep())toast('Saved')};
 act.cadd=()=>{const s=S.find(x=>x.id==document.getElementById('cmem').value);if(!s){toast('Pick a student');return false}get(cur).m.push({id:s.id,n:s.n,a:0});keep()};
 act.cadm=d=>{const x=get(cur).m[+d.id];x.a=x.a?0:1;keep()};
 act.cdel=d=>{if(!confirm('Remove this member?'))return false;get(cur).m.splice(+d.id,1);keep()};

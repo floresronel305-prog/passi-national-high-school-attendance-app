@@ -121,8 +121,9 @@ async function start(){
         grades:G[x.id]||{},
         schedule:(data.sched||[]).filter(r=>!r[3]||(c&&r[3].toLowerCase().includes(c))),
         news:(data.news||[]).slice(0,30),
+        photo:info.photo||'',teachers:(I._tch||[]).filter(t=>!t.cls||t.cls===x.c),
         events:(data.events||[]).map(e=>({name:e.name,date:e.date,status:e.marks?.[x.id]||'Not marked'})),
-        clubs:Object.entries(JSON.parse(localStorage.getItem('clubs')||'{}')).flatMap(([name,c])=>{const m=(c.m||[]).find(m=>m.id===x.id);return m?[{name,admin:!!m.a,count:c.m.length,officers:c.m.filter(o=>o.a).map(o=>o.n)}]:[]})});
+        clubs:Object.entries(JSON.parse(localStorage.getItem('clubs')||'{}')).flatMap(([name,c])=>{const m=(c.m||[]).find(m=>m.id===x.id);return m?[{name,meet:c.meet||"",post:c.post||"",admin:!!m.a,count:c.m.length,officers:c.m.filter(o=>o.a).map(o=>o.n)}]:[]})});
       for(const key of [String(info.login_email||'').trim().toLowerCase(),phoneKey(info.login_phone)]){
         if(!key||key.includes('/'))continue;
         if(want.has(key)){taken.add(key);continue}
