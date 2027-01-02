@@ -1,0 +1,16 @@
+.authcard.picking>:not(.lv),.authcard .v2r,.authcard.isteacher #create{display:none!important}
+.lv{display:grid;gap:10px}
+.lv button{border:0;border-radius:16px;padding:16px 18px;text-align:left;color:#fff;background:var(--c);cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s;animation:lvin .4s calc(var(--i,0)*70ms) backwards}
+.lv b{display:block;font-size:1.1rem}.lv small{opacity:.85}
+.lv button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+button:active{transform:scale(.96)}
+.lv .back{background:none;color:inherit;text-align:center;padding:8px}
+.lv .chip{justify-self:start;padding:8px 14px;border-radius:99px}
+dialog[open]{animation:lvin .3s ease-out}
+#org .tree{display:block}
+#org .tree .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#org .tree section{margin-bottom:22px;width:auto;max-width:none}
+#org .node{min-width:0}#org .node img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+#org .bulk{display:inline-block;cursor:pointer}
+@keyframes lvin{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.lv button,dialog[open]{animation:none}}

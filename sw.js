@@ -1,7 +1,7 @@
-const C='pnhs25';
+const C='pnhs26';
 /* Firebase libraries are stored at install time so a logged-in admin can open the app with no internet */
 const LIB=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.12.0/firebase-'+n+'.js');
-const F=['./','index.html','styles.css','ultra.css','app.js','sound.js','portal.js','pro.css','ai.js','excel.js','sync.js','manifest.json','cloud.js','firebase-config.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','logo-core.png','logo-gear.png','v2.js','faculty.js','chart.js','v2.css','gate.jpg'];
+const F=['./','index.html','styles.css','ultra.css','app.js','sound.js','portal.js','pro.css','ai.js','excel.js','sync.js','manifest.json','cloud.js','firebase-config.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','logo-core.png','logo-gear.png','v2.js','faculty.js','chart.js','v2.css','gate.jpg','levels.js','levels.css'];
 /* one missing file must not block installation */
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled([...F,...LIB].map(f=>c.add(f)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
