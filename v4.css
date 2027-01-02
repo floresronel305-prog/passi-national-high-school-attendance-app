@@ -16,3 +16,4 @@ html body #main .card.hero3{background:linear-gradient(160deg,#0f1c57,#1c2f80)!i
 @media(max-width:480px){#portal table{font-size:.78rem}#portal th,#portal td{padding:8px 4px!important;letter-spacing:0;min-width:0!important}}
 html body #portal .card.hero3{background:linear-gradient(160deg,#0f1c57,#1c2f80)!important}
 @media(max-width:480px){.phead [data-p=install],.phead [data-p=sound]{display:none!important}}
+html:not(.phone) .pnav{flex-wrap:wrap;justify-content:center;overflow:visible}html:not(.phone) .pnav button{flex:0 0 auto}html.phone .pnav{justify-content:flex-start}
