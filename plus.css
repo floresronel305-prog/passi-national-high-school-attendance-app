@@ -1,0 +1,15 @@
+#splash{display:flex!important}
+#splash .logo{animation:pIn .9s cubic-bezier(.2,1.3,.4,1) both!important}
+#splash>b{animation:pUp .5s .35s both}#splash>small{animation:pUp .5s .5s both}
+@keyframes pIn{from{opacity:0;transform:scale(.5) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes pUp{from{opacity:0;transform:translateY(14px)}}
+.grp{display:block;margin:12px 14px 4px;font-size:.72rem;font-weight:700;opacity:.55}
+.pbtn{position:fixed;right:16px;width:46px;height:46px;border:0;border-radius:50%;background:#1c2f80;color:#fff;font-size:1.25rem;box-shadow:0 6px 18px #0005;z-index:60;cursor:pointer}
+#pfind{bottom:calc(300px + env(safe-area-inset-bottom,0px))}#pup{bottom:calc(354px + env(safe-area-inset-bottom,0px))}
+.pbtn[hidden]{display:none}
+#pdlg{width:min(440px,92vw);margin-top:10vh;border:0;border-radius:18px;padding:14px;background:#fff;color:#14204a;box-shadow:0 20px 60px #0006}
+#pdlg[open]{animation:pUp .25s ease-out}#pdlg::backdrop{background:#0a1030aa;backdrop-filter:blur(3px)}
+#pdlg input{box-sizing:border-box;width:100%;padding:12px;border:2px solid #1c2f80;border-radius:10px;font:inherit}
+#pdlg button{display:block;width:100%;text-align:left;padding:11px;border:0;border-bottom:1px solid #e5e8f2;background:none;color:inherit;font:inherit;cursor:pointer}
+#pdlg button:hover,#pdlg button:focus-visible{background:#eef1fb}
+@media(prefers-reduced-motion:reduce){#splash *,#pdlg{animation:none!important}}
