@@ -7,14 +7,15 @@ const result=id=>{const g=G[id]||{};
  const rows=SUB.map(s=>{const v=terms().map(t=>g[t]?.[s]??null);return{s,v,f:v.every(n=>n!=null)?Math.round(mean(v)):null}});
  if(rows.some(r=>r.f==null))return{rows,ga:null,award:'Incomplete grades'};
  const ga=Math.round(mean(rows.map(r=>r.f))),low=Math.min(...rows.map(r=>r.f));
- const award=oldMode()?(ga>=98?'With Highest Honors':ga>=95?'With High Honors':ga>=90?'With Honors':ga>=75?'Passed':'Below 75')
+ const failed=rows.some(r=>r.f<75);
+ const award=failed?'Has failing subject':oldMode()?(ga>=98?'With Highest Honors':ga>=95?'With High Honors':ga>=90?'With Honors':ga>=75?'Passed':'Below 75')
   :(ga>=90&&low>=80?'Academic Excellence Award':ga>=75?'Passed':'Below 75');
  return{rows,ga,award}};
-const table=r=>`<table class="rc"><tr><th>Subject</th>${terms().map(t=>`<th>${oldMode()?'Q':'T'}${t}</th>`).join('')}<th>Final</th></tr>${r.rows.map(x=>`<tr><td>${x.s}</td>${x.v.map(n=>`<td>${n??''}</td>`).join('')}<td><b>${x.f??''}</b></td></tr>`).join('')}</table>`;
+const table=r=>`<table class="rc"><tr><th>Subject</th>${terms().map(t=>`<th>${oldMode()?'Q':'T'}${t}</th>`).join('')}<th>Final</th><th>Remarks</th></tr>${r.rows.map(x=>`<tr><td>${x.s}</td>${x.v.map(n=>`<td>${n??''}</td>`).join('')}<td><b>${x.f??''}</b></td><td>${x.f==null?'Incomplete':x.f>=75?'Passed':'Failed'}</td></tr>`).join('')}</table>`;
 const grd=screens.grd;
 screens.grd=()=>{if(!oldMode()&&q>3)q=1;const h=grd(),x=S.find(s=>s.id==sel);if(!x)return h;const r=result(x.id);
  let out=h;if(!oldMode())out=out.replace(`Quarter ${q}`,`Term ${q}`).replace(/<button[^>]*data-id="4">Q4<\/button>/,'').replace(/>Q([123])</g,'>Term $1<');
- return out+`<div class="card"><h2>Final result</h2><p class="award">${r.award}${r.ga!=null?` · General average ${r.ga}`:''}</p><div class="scroll">${table(r)}</div>
+ return out+`<div class="card"><h2>Final result</h2><p class="award">${r.award}${r.ga!=null?` · General average ${r.ga}`:''}</p><div class="scroll">${table(r)}</div>${r.ga==null?`<p>Missing grades: ${r.rows.filter(x=>x.f==null).map(x=>x.s).join(', ')}</p>`:''}
  ${!oldMode()&&r.award.startsWith('Academic')?'<small>Also requires no disciplinary record.</small>':''}
  <div class="tools noprint">${T('Print report card / PDF',['rcard','','primary'])}${T(oldMode()?'Using: old honors (4 quarters)':'Using: DO 015, s. 2026 (3 terms)',['gsys'])}</div></div>`};
 act.gsys=()=>{localStorage.setItem('gsys',oldMode()?'new':'old')};

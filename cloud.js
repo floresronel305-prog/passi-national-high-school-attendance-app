@@ -1,6 +1,6 @@
 import config from './firebase-config.js';
 import {merge,same,byMonth} from './sync.js';
-const KEYS=['students','records','info','grades','sched','news'];
+const KEYS=['students','records','info','grades','sched','news','clubs'];
 const box=document.createElement('div');
 box.className='authbg';
 document.body.append(box);
