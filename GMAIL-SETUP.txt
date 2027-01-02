@@ -1,0 +1,11 @@
+GMAIL NOTIFICATION SETUP (isang beses lang)
+1. Buksan ang script.google.com gamit ang Gmail ng teacher, New project.
+2. I-paste ang laman ng notify-gmail.gs. Palitan ang PALITAN@gmail.com. Save.
+3. Piliin ang function na testEmail, Run, at i-Allow. Dapat may dumating na email.
+4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Deploy.
+5. Kopyahin ang URL (nagtatapos sa /exec) at ilagay sa firebase-config.js: notifyUrl: "URL"
+6. I-upload ulit ang mga file sa hosting.
+7. Subukan: mag-enroll gamit ang ibang account.
+
+Kung walang email: tingnan ang Executions sa Apps Script. Kung "referer blocked" ang error,
+may restriction ang API key sa Google Cloud Console; gumawa ng hiwalay na key para sa script.

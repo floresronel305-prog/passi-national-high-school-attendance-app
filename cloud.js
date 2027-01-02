@@ -228,7 +228,7 @@ async function start(){
        :'<h2>Enroll</h2><form id="f"><input id="nm" placeholder="Full name" maxlength="80" required><input id="cl" placeholder="Grade and section, e.g. Grade 8 - Rizal" maxlength="60" required><button class="btn primary wide">Send to teacher</button></form><button class="btn wide" id="back">Sign out</button><p id="msg" class="bad"></p>');
       q('#back').onclick=outStudent;
       if(d)q('#go').onclick=()=>enroll(user);
-      else q('#f').onsubmit=e=>{e.preventDefault();D.setDoc(ref,{name:q('#nm').value.trim(),cls:q('#cl').value.trim(),email:user.email.toLowerCase(),approved:false,at:D.serverTimestamp()}).then(()=>enroll(user)).catch(fail)};
+      else q('#f').onsubmit=e=>{e.preventDefault();D.setDoc(ref,{name:q('#nm').value.trim(),cls:q('#cl').value.trim(),email:user.email.toLowerCase(),approved:false,at:D.serverTimestamp()}).then(async()=>{try{const c=(await import('./firebase-config.js')).default;if(c.notifyUrl)fetch(c.notifyUrl,{method:'POST',mode:'no-cors',keepalive:true,body:await user.getIdToken()}).catch(()=>{})}catch(e){}enroll(user)}).catch(fail)};
     }catch(e){problem(e)}
   }
 
@@ -260,6 +260,7 @@ async function start(){
     put:l=>D.setDoc(D.doc(db,'public','org'),{v:JSON.stringify(l)})};
   window.readApi={list:async()=>(await D.getDocs(D.collection(db,'reads'))).docs.map(d=>d.data())};
   window.enrollApi={
+    watch:(cb,err)=>D.onSnapshot(D.collection(db,'enroll'),s=>cb(s.docs.map(x=>({uid:x.id,...x.data()})).filter(d=>!d.approved&&!old(d))),err),
     async list(){const out=[];for(const x of (await D.getDocs(D.collection(db,'enroll'))).docs){const d=x.data();if(d.approved)continue;if(old(d))await D.deleteDoc(x.ref);else out.push({uid:x.id,...d})}return out},
     approve:uid=>D.updateDoc(D.doc(db,'enroll',uid),{approved:true}),
     reject:uid=>D.deleteDoc(D.doc(db,'enroll',uid))};
