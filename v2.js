@@ -52,3 +52,20 @@ setInterval(()=>{
  if(!inside){const s=who();root.dataset.role=s?trackOf(s.c):'admin';b.textContent=s?'My ID':'Teacher tools'}
 },700);
 })();
+/* Annex and Night class panels, plus background */
+(()=>{
+TRACKS.annex={label:'Annex Passi National High School',p:'#6d28d9',a:'#a78bfa'};
+TRACKS.night={label:'Night Class',p:'#111111',a:'#6b7280'};
+const base=trackOf;window.trackOf=c=>/night/i.test(c||'')?'night':/annex/i.test(c||'')?'annex':base(c);
+const demo=demoStudent;window.demoStudent=k=>{const cls={annex:'Grade 8 - Annex',night:'Grade 11 - Night Class'}[k];
+ if(!cls)return demo(k);const show=showStudent;window.showStudent=(d,o)=>show({...d,class:cls},o);demo('jhs');window.showStudent=show};
+const more=[['annex','Annex','#6d28d9'],['night','Night Class','#111']];
+new MutationObserver(()=>{
+ const r=document.querySelector('.v2r');
+ if(r&&!r.querySelector('[data-r=annex]'))more.forEach(([k,l,c])=>r.insertAdjacentHTML('beforeend',`<button type="button" data-r="${k}" style="background:${c}">${l}</button>`));
+ const last=document.querySelector('[data-role=shs]');
+ if(last&&!last.parentNode.querySelector('[data-role=annex]'))more.forEach(([k,l,c])=>{const n=last.cloneNode();n.dataset.role=k;n.className='btn wide role';n.textContent=l;n.style.cssText=`background:${c};color:#fff`;n.onclick=()=>{sessionStorage.setItem('demo',k);location.reload()};last.parentNode.append(n)});
+}).observe(document.body,{childList:true,subtree:true});
+/* a saved annex/night preview may have rendered before this file loaded */
+const saved=sessionStorage.getItem('demo');if(saved==='annex'||saved==='night')demoStudent(saved);
+})();

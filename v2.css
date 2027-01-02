@@ -13,3 +13,14 @@ html[data-role=admin] .hero{background:linear-gradient(135deg,#0369a1,#38bdf8)!i
 #v2{width:min(92vw,360px);border:0;border-radius:20px;padding:20px;text-align:center}
 #v2 input,#v2 .btn{width:100%;margin-top:8px}#v2 video{width:100%;border-radius:12px}#v2 #qr{display:flex;justify-content:center;margin:12px;background:#fff;padding:10px}
 .v2r{display:flex;gap:6px;margin:8px 0}.v2r button{flex:1;padding:10px 4px;border:0;border-radius:12px;color:#fff;font-weight:700}
+html[data-role=annex]{--a:#6d28d9;--b:#c4b5fd}html[data-role=night]{--a:#111;--b:#9ca3af}
+/* gate photo behind the app, veiled so text stays readable */
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#f4f7fbd9,#f4f7fbeb),url(gate.jpg) center/cover}
+body{background:transparent!important}html{background:#f4f7fb}#shell,#portal,.pbody{background:transparent!important}
+.authwrap{background:linear-gradient(#0b1b4d99,#0b1b4dcc),url(gate.jpg) center/cover!important}
+html[data-theme=dark]{background:#0b1220}html[data-theme=dark] body::after{background:linear-gradient(#0b1220e6,#0b1220f2),url(gate.jpg) center/cover}
+.v2r{flex-wrap:wrap}.v2r button{min-width:30%}
+/* glossy icon tiles */
+.chip,.stat .i{background:linear-gradient(145deg,color-mix(in srgb,var(--a,#1d4ed8) 70%,#fff),var(--a,#1d4ed8))!important;color:#fff!important;border:1px solid #fff6;box-shadow:inset 0 1px 1px #fff9,0 6px 14px color-mix(in srgb,var(--a,#1d4ed8) 35%,transparent)!important}
+.chip .i{background:none!important;box-shadow:none!important;border:0}
+.card,.stat{border-radius:18px!important;border:1px solid #0f172a12!important;box-shadow:0 1px 2px #0f172a0d,0 10px 28px #0f172a12!important}
