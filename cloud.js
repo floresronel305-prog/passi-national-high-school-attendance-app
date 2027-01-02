@@ -18,7 +18,7 @@ function demo(){
   const saved=sessionStorage.getItem('demo');
   if(saved){run(saved);window.cloudLogout=saved==='admin'?()=>{sessionStorage.removeItem('demo');location.reload()}:undefined;if(saved==='admin')draw();return}
   card('<h2>Preview mode</h2><p class="mut">Firebase is not set up yet, so sign-in is off. Choose a panel to preview (sample data, this device only).</p>'+
-    [['admin','Teacher / Admin'],['jhs','Student: Junior High'],['shs','Student: Senior High'],['ste','Student: STE']].map(([k,l])=>`<button class="btn wide role ${k}" data-role="${k}">${l}</button>`).join(''));
+    [['admin','Teacher / Admin'],['jhs','Junior High (JHS)'],['ste','STE (Junior High)'],['shs','Senior High (SHS)']].map(([k,l])=>`<button class="btn wide role ${k}" data-role="${k}">${l}</button>`).join(''));
   box.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{run(b.dataset.role);if(b.dataset.role==='admin'){window.cloudLogout=()=>{sessionStorage.removeItem('demo');location.reload()};draw()}});
 }
 
