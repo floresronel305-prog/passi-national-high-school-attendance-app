@@ -13,3 +13,15 @@
 #pdlg button{display:block;width:100%;text-align:left;padding:11px;border:0;border-bottom:1px solid #e5e8f2;background:none;color:inherit;font:inherit;cursor:pointer}
 #pdlg button:hover,#pdlg button:focus-visible{background:#eef1fb}
 @media(prefers-reduced-motion:reduce){#splash *,#pdlg{animation:none!important}}
+.card{border-radius:18px;transition:box-shadow .2s}.card:hover{box-shadow:0 10px 28px #1c2f8022}
+.chip svg{transition:transform .2s}button:hover>.chip svg{transform:scale(1.15)}
+.calh{display:flex;justify-content:space-between;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{aspect-ratio:1;max-height:56px;width:100%;border:1px solid #8883;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
+.cal .now{border:2px solid #f2b705}.cal .on{background:#1c2f80;color:#fff}
+.cal b{display:block;width:6px;height:6px;margin:2px auto 0;border-radius:50%;background:#f2b705}
+.scroll{overflow-x:auto}.rc{width:100%;border-collapse:collapse}.rc th,.rc td{border:1px solid #8886;padding:6px;text-align:center}.rc td:first-child{text-align:left}
+.award{font-size:1.15rem;font-weight:800}
+#pcard{display:none}
+@media print{body.pc>*{display:none!important}body.pc>#pcard{display:block!important;color:#000;text-align:center}#pcard img{width:90px}.sig{display:flex;justify-content:space-around;margin-top:60px}.sig span{border-top:1px solid #000;width:35%}}
+#plang{bottom:calc(408px + env(safe-area-inset-bottom,0px));font-size:.85rem;font-weight:800}
